@@ -5,6 +5,7 @@ extends GameplayInteractableItem
 signal scorched_by(player_index: int)
 signal picked_up_by(player_index: int)
 signal thrown_by(player_index: int)
+signal fuel_placement_changed
 
 @export_range(14.0, 70.0, 1.0) var spark_radius: float = 32.0
 @export var width: float = 31.0
@@ -66,6 +67,10 @@ func _initialize_initial_support() -> void:
 	_initial_support_pending = false
 
 
+func provides_grid_fuel() -> bool:
+	return not destroyed_item and carried_by == null and not flying and _watch_resting
+
+
 func can_pick_up(player: GameplayPlayer) -> bool:
 	return has_tag("throwable") and not destroyed_item and carried_by == null and not flying and is_instance_valid(player) and global_position.distance_to(player.global_position) <= pickup_radius and GameplayInteractionLOS.has_path(player, global_position)
 
@@ -80,6 +85,7 @@ func pick_up(player: GameplayPlayer) -> bool:
 	flight_velocity = Vector2.ZERO
 	global_position = player.global_position + Vector2(player.facing * 22, -22)
 	picked_up_by.emit(player.player_index)
+	fuel_placement_changed.emit()
 	return true
 
 
@@ -95,6 +101,7 @@ func throw_from(player: GameplayPlayer) -> bool:
 	thrower_index = player.player_index
 	_hit_players.clear()
 	thrown_by.emit(player.player_index)
+	fuel_placement_changed.emit()
 	return true
 
 
@@ -118,6 +125,7 @@ func _reset_resting() -> void:
 
 
 func _settle(support: CollisionObject2D, momentum: float) -> void:
+	var was_initial_support_pending := _initial_support_pending
 	_support = support
 	_support_last_position = support.global_position if is_instance_valid(support) else Vector2.ZERO
 	_watch_resting = true
@@ -127,6 +135,8 @@ func _settle(support: CollisionObject2D, momentum: float) -> void:
 	_rest_slide_speed = clampf(momentum * 0.35, -125.0, 125.0)
 	flight_velocity = Vector2.ZERO
 	flying = false
+	if not was_initial_support_pending:
+		fuel_placement_changed.emit()
 
 
 func _bottom_support() -> Dictionary:
@@ -144,6 +154,7 @@ func _bottom_support() -> Dictionary:
 
 
 func _step_resting(delta: float) -> void:
+	var previous_position := global_position
 	# Carried by a moving StaticBody2D, but NEVER blindly teleport through
 	# another solid collider. This also handles an elevator reaching a roof.
 	var moved := Vector2.ZERO
@@ -154,6 +165,7 @@ func _step_resting(delta: float) -> void:
 			flight_velocity = Vector2(_rest_slide_speed, 0.0)
 			_reset_resting()
 			flying = true
+			fuel_placement_changed.emit()
 			return
 		moved = _support.global_position - _support_last_position
 		_support_last_position = _support.global_position
@@ -180,6 +192,7 @@ func _step_resting(delta: float) -> void:
 				flight_velocity = Vector2.ZERO
 				_reset_resting()
 				flying = true
+				fuel_placement_changed.emit()
 				return
 			else:
 				global_position.y += moved.y
@@ -190,12 +203,15 @@ func _step_resting(delta: float) -> void:
 		_support = contact.collider as CollisionObject2D
 		_support_last_position = _support.global_position if is_instance_valid(_support) else Vector2.ZERO
 		global_position.y = contact.position.y - 13.0
+		if not global_position.is_equal_approx(previous_position):
+			fuel_placement_changed.emit()
 		return
 	# Stop following a vanished support and re-enable gravity. No arbitrary
 	# impulse from a teleporting platform, which could cause another tunnel.
 	flight_velocity = Vector2(_rest_slide_speed, 0.0)
 	_reset_resting()
 	flying = true
+	fuel_placement_changed.emit()
 
 
 func _side_hit(at: Vector2, displacement: float, y_shift: float) -> Dictionary:
