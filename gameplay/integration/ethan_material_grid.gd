@@ -10,6 +10,7 @@ extends MaterialGrid
 var _fallback_materials: Array[Array] = []
 var _fallback_burning: Array[Array] = []
 var _fallback_burn_timers: Array[Array] = []
+var _material_write_versions: Dictionary = {}
 var _checked_upstream: bool = false
 var _has_upstream_storage: bool = false
 
@@ -44,10 +45,12 @@ func _on_tick() -> void:
 
 
 func set_cell_material(x: int, y: int, material_id: Materials) -> void:
+	if not in_bounds(x, y):
+		return
+	var cell := Vector2i(x, y)
+	_material_write_versions[cell] = cell_material_write_version(x, y) + 1
 	if using_upstream_storage():
 		super.set_cell_material(x, y, material_id)
-		return
-	if not in_bounds(x, y):
 		return
 	_initialize_fallback_if_needed()
 	var material_changed: bool = _fallback_materials[x][y] != material_id
@@ -57,6 +60,12 @@ func set_cell_material(x: int, y: int, material_id: Materials) -> void:
 	_fallback_burn_timers[x][y] = 0.0
 	if material_changed or burning_changed:
 		cell_changed.emit(x, y)
+
+
+func cell_material_write_version(x: int, y: int) -> int:
+	if not in_bounds(x, y):
+		return -1
+	return int(_material_write_versions.get(Vector2i(x, y), 0))
 
 
 func get_cell_material(x: int, y: int) -> Materials:

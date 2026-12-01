@@ -2,6 +2,8 @@
 ## This remains a test harness without a score or win loop.
 extends Node2D
 
+const ASH_REMNANT_SCRIPT: GDScript = preload("res://gameplay/msd/ash_remnant.gd")
+
 @onready var status_text: Label = $HUD/SparkStatus
 
 var sparks_p1: int = 0
@@ -33,11 +35,20 @@ func _ready() -> void:
 	for item: GameplayInteractableItem in get_tree().get_nodes_in_group("interactable_items"):
 		if is_ancestor_of(item):
 			item.destroyed.connect(_on_item_destroyed)
+			item.destroyed.connect(_on_item_ash_destroyed.bind(item))
+			if item is GameplayBurnableProp:
+				var book := item as GameplayBurnableProp
+				book.fuel_placement_changed.connect(_sync_book_fuel.bind(book))
+				book.destroyed.connect(_on_book_destroyed.bind(book))
+				book.tree_exiting.connect(_on_book_tree_exiting.bind(book))
 	_seed_item_fuel()
+	call_deferred("_seed_books_after_support")
 	$MaterialGrid/FurnitureFireLayer.object_destroyed.connect(_on_object_destroyed)
 
 
 func _exit_tree() -> void:
+	for item_id: int in _book_fuel_cells_by_item.keys().duplicate():
+		_release_book_fuel_id(item_id)
 	for appliance_node in $Appliances.get_children():
 		if appliance_node is GameplayAppliance:
 			WindModel.unregister_wind_source(appliance_node)
@@ -53,10 +64,39 @@ func _sync_fire_wind_sources() -> void:
 			else:
 				WindModel.unregister_wind_source(appliance)
 
+var _book_fuel_cells_by_item: Dictionary = {}
+var _book_fuel_cells: Dictionary = {}
+var _book_fuel_support_checked: bool = false
+var _book_fuel_enabled: bool = false
+
+
+func _ensure_book_fuel_support() -> bool:
+	if _book_fuel_support_checked:
+		return _book_fuel_enabled
+	_book_fuel_support_checked = true
+	var grid := get_node_or_null("MaterialGrid")
+	if grid == null or not grid.has_method("cell_material_write_version"):
+		push_warning("Book grid fuel disabled: MaterialGrid is missing or does not support cell_material_write_version().")
+		return false
+	_book_fuel_enabled = true
+	return true
+
+
+func _seed_books_after_support() -> void:
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+	for item: GameplayInteractableItem in get_tree().get_nodes_in_group("interactable_items"):
+		if is_ancestor_of(item) and item is GameplayBurnableProp and item.has_tag("flammable"):
+			_sync_book_fuel(item as GameplayBurnableProp)
+
+
 func _seed_item_fuel() -> void:
 	var grid: MaterialGrid = $MaterialGrid
 	for item: GameplayInteractableItem in get_tree().get_nodes_in_group("interactable_items"):
 		if not is_ancestor_of(item) or not item.has_tag("flammable"):
+			continue
+		if item is GameplayBurnableProp:
 			continue
 		var area := item.hit_rect()
 		var a := grid.world_to_cell(area.position)
@@ -67,12 +107,162 @@ func _seed_item_fuel() -> void:
 					grid.set_cell_material(x, y, MaterialGrid.Materials.WOOD)
 
 
+func _sync_book_fuel(book: GameplayBurnableProp) -> void:
+	if not _ensure_book_fuel_support():
+		return
+	var item_id := book.get_instance_id()
+	if not book.provides_grid_fuel():
+		_release_book_fuel_id(item_id)
+		return
+
+	var grid: MaterialGrid = $MaterialGrid
+	var area := book.hit_rect()
+	var first := grid.world_to_cell(area.position)
+	var last := grid.world_to_cell(area.end - Vector2.ONE)
+	var desired: Array[Vector2i] = []
+	for x in range(maxi(0, first.x), mini(grid.width, last.x + 1)):
+		for y in range(maxi(0, first.y), mini(grid.height, last.y + 1)):
+			desired.append(Vector2i(x, y))
+
+	var owned: Array = _book_fuel_cells_by_item.get(item_id, [])
+	var retained: Array[Vector2i] = []
+	for cell: Vector2i in owned:
+		if desired.has(cell):
+			retained.append(cell)
+		else:
+			_release_book_fuel_cell(item_id, cell)
+	for cell: Vector2i in desired:
+		if retained.has(cell):
+			continue
+		if _claim_book_fuel_cell(item_id, cell):
+			retained.append(cell)
+	if retained.is_empty():
+		_book_fuel_cells_by_item.erase(item_id)
+	else:
+		_book_fuel_cells_by_item[item_id] = retained
+
+
+func _claim_book_fuel_cell(item_id: int, cell: Vector2i) -> bool:
+	if not _book_fuel_enabled:
+		return false
+	var record: Dictionary = _book_fuel_cells.get(cell, {})
+	if not record.is_empty():
+		var owners: Dictionary = record["owners"]
+		owners[item_id] = true
+		record["owners"] = owners
+		record["pending_cleanup"] = false
+		_book_fuel_cells[cell] = record
+		return true
+
+	var grid: MaterialGrid = $MaterialGrid
+	var material := grid.get_cell_material(cell.x, cell.y)
+	if material != MaterialGrid.Materials.AIR:
+		return false
+	grid.set_cell_material(cell.x, cell.y, MaterialGrid.Materials.WOOD)
+	_book_fuel_cells[cell] = {
+		"original_material": material,
+		"write_version": int(grid.call("cell_material_write_version", cell.x, cell.y)),
+		"owners": {item_id: true},
+		"pending_cleanup": false,
+	}
+	return true
+
+
+func _release_book_fuel(book: GameplayBurnableProp) -> void:
+	_release_book_fuel_id(book.get_instance_id())
+
+
+func _on_book_destroyed(_source_player: int, book: GameplayBurnableProp) -> void:
+	_release_book_fuel(book)
+
+
+func _on_book_tree_exiting(book: GameplayBurnableProp) -> void:
+	_release_book_fuel(book)
+
+
+func _release_book_fuel_id(item_id: int) -> void:
+	if not _book_fuel_enabled:
+		return
+	var cells: Array = _book_fuel_cells_by_item.get(item_id, [])
+	_book_fuel_cells_by_item.erase(item_id)
+	for cell: Vector2i in cells:
+		_release_book_fuel_cell(item_id, cell)
+
+
+func _release_book_fuel_cell(item_id: int, cell: Vector2i) -> void:
+	if not _book_fuel_enabled:
+		return
+	if not _book_fuel_cells.has(cell):
+		return
+	var record: Dictionary = _book_fuel_cells[cell]
+	var owners: Dictionary = record["owners"]
+	if not owners.has(item_id):
+		return
+	owners.erase(item_id)
+	record["owners"] = owners
+	record["pending_cleanup"] = owners.is_empty()
+	_book_fuel_cells[cell] = record
+	if owners.is_empty():
+		_try_cleanup_book_fuel(cell)
+
+
+func _process_pending_book_fuel_cleanup() -> void:
+	if not _book_fuel_enabled:
+		return
+	for cell: Vector2i in _book_fuel_cells.keys().duplicate():
+		var record: Dictionary = _book_fuel_cells[cell]
+		if record["pending_cleanup"]:
+			_try_cleanup_book_fuel(cell)
+
+
+func _try_cleanup_book_fuel(cell: Vector2i) -> void:
+	if not _book_fuel_enabled:
+		return
+	var record: Dictionary = _book_fuel_cells.get(cell, {})
+	if record.is_empty() or not record["pending_cleanup"]:
+		return
+	var grid: MaterialGrid = $MaterialGrid
+	if grid.is_burning(cell.x, cell.y):
+		return
+	if grid.get_cell_material(cell.x, cell.y) != MaterialGrid.Materials.WOOD \
+		or int(grid.call("cell_material_write_version", cell.x, cell.y)) != int(record["write_version"]):
+		_book_fuel_cells.erase(cell)
+		return
+	grid.set_cell_material(cell.x, cell.y, record["original_material"])
+	_book_fuel_cells.erase(cell)
+
+
 func _on_item_destroyed(player_index: int) -> void:
 	if player_index in [1, 2]:
 		(get_node("Player%d" % player_index) as GameplayPlayer).reward_destruction()
 
 
+func _on_item_ash_destroyed(_source_player: int, item: GameplayInteractableItem) -> void:
+	if not is_instance_valid(item) or not item.destroyed_item or not item.burned_to_ash \
+		or item.ash_visual_transferred or item.get_parent() == null:
+		return
+	var remnant: Node2D = ASH_REMNANT_SCRIPT.new()
+	add_child(remnant)
+	remnant.z_as_relative = false
+	remnant.z_index = _canvas_z_index(item)
+	remnant.call("initialize_from_item", item)
+	item.transfer_burned_ash_visual()
+
+
+func _canvas_z_index(item: CanvasItem) -> int:
+	var result := item.z_index
+	var child := item
+	while child.z_as_relative:
+		var parent := child.get_parent() as CanvasItem
+		if parent == null:
+			break
+		result += parent.z_index
+		child = parent
+	return result
+
+
 func _physics_process(_delta: float) -> void:
+	_process_pending_book_fuel_cleanup()
 	# Keep the Simulation adapter synchronized for runtime toggles. This also
 	# restores wind immediately when experimental_appliances_enabled is re-enabled.
 	_sync_fire_wind_sources()
