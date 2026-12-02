@@ -142,22 +142,22 @@ func _run() -> void:
     p2.health_component.reset()
     var reusable: GameplayGardenThrowable = controller._make_throwable(
         GameplayGardenThrowable.Kind.MUSHROOM, Vector2(769,433), "ReviewReusable")
-    reusable.last_thrower_index = 1
+    reusable.thrower_index = 1
     reusable.flying = true
     reusable.flight_velocity = Vector2(300,0)
     reusable._physics_process(0.12)
-    check(p2.health_component.hp == p2.health_component.max_hp
+    check(p2.health_component.hp == maxi(0, p2.health_component.max_hp - 46)
         and reusable._impact_spent and reusable.visible
         and not reusable.consumed and not reusable.fragile
         and is_equal_approx(float(p2.health_component.get_meta(
             "design_throw_fraction", 0.0)),
-            reusable._throw_pixel_area() / 10000.0),
+            fmod(reusable._throw_pixel_area() / 70.0, 1.0)),
         "Ordinary mushroom banks exact painted-size damage without vanishing")
     p2.health_component.reset()
     var fragile: GameplayGardenThrowable = controller._make_throwable(
         GameplayGardenThrowable.Kind.APPLE, Vector2(769,433), "ReviewFragile")
     fragile.fragile = true
-    fragile.last_thrower_index = 1
+    fragile.thrower_index = 1
     fragile.flying = true
     fragile.flight_velocity = Vector2(300,0)
     fragile._physics_process(0.12)
@@ -210,6 +210,7 @@ func _run() -> void:
     var defeats: Array = []
     stage.player_defeated.connect(func(loser: int,winner: int) -> void:
         defeats.append([loser,winner]))
+    stage.prepare_new_round()
     p2.health_component.reset()
     p2.health_component.take_damage(120)
     check(defeats == [[2,1]],

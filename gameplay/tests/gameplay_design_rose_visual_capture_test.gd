@@ -53,14 +53,13 @@ func _run() -> void:
     var mechanics := scene.get_node("GardenMechanics")
     var apple: GameplayGardenThrowable = mechanics._make_throwable(
         GameplayGardenThrowable.Kind.APPLE,Vector2(745,435),"Visual20x20Apple")
-    apple.last_thrower_index=1
     apple.thrower_index=1
     apple.flying=true
     apple.flight_velocity=Vector2(300,0)
     apple._physics_process(0.17)
-    check(apple._impact_spent and p2.health_component.hp == p2.health_component.max_hp,
-        "Actual 20x20 thrown '?' causes 0.04HP, no invented 1HP hit")
-    check(mechanics.last_action.contains("0.04 HP EXACT"),
+    check(apple._impact_spent and p2.health_component.hp == p2.health_component.max_hp - 5,
+        "A 20x20 apple applies 5 HP and banks the remainder")
+    check(mechanics.last_action.contains("5.71 HP EXACT"),
         "Existing Garden HUD reports exact fractional Design damage")
     await frames(2)
     await capture("throw_fractional_damage_feedback")

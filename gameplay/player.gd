@@ -26,7 +26,7 @@ const NINJA_VISUALS: GameplayCharacterVisualSet = preload(
 	"res://gameplay/characters/ninja_visuals.tres")
 const WEREWOLF_VISUALS: GameplayCharacterVisualSet = preload(
 	"res://gameplay/characters/werewolf_visuals.tres")
-const CHARACTER_HP := {"mage": 120, "ninja": 100, "werewolf": 160}
+const CHARACTER_HP := {"mage": 30, "ninja": 25, "werewolf": 40}
 const CHARACTER_MOVE := {"mage": 1.0, "ninja": 1.2, "werewolf": 0.85}
 
 signal sparked(player_index: int, target: Vector2, accepted: bool)

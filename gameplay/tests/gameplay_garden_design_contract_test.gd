@@ -166,10 +166,7 @@ func _run() -> void:
     p1.global_position = Vector2(130, 450)
     p2.global_position = Vector2(800, 445)
 
-    # Design: thrown size / 10000 HP. With original Piskel crops or
-    # 20x20 '?' Art placeholders each single hit has LESS than 1 HP.
-    # Eva Health is integer, so the exact fraction is banked for later
-    # valid hits instead of inventing a minimum 1-HP impact.
+    # Integer health keeps the remainder from each area/70 hit.
     for kind in [GameplayGardenThrowable.Kind.APPLE,
             GameplayGardenThrowable.Kind.GNOME,
             GameplayGardenThrowable.Kind.MUSHROOM,
@@ -177,18 +174,17 @@ func _run() -> void:
         p2.health_component.reset()
         var item: GameplayGardenThrowable = game._make_throwable(kind,
             Vector2(769, 433), "DesignImpact%d" % int(kind))
-        item.last_thrower_index = 1
         item.thrower_index = 1
         item.flying = true
         item.flight_velocity = Vector2(300, 0)
         item._physics_process(0.12)
-        var ratio: float = item._throw_pixel_area() / 10000.0
-        check(ratio > 0.0 and ratio < 1.0 and item._impact_spent
+        var ratio: float = item._throw_pixel_area() / 70.0
+        check(ratio > 1.0 and item._impact_spent
             and not item.consumed and item.visible
-            and p2.health_component.hp == p2.health_component.max_hp
+            and p2.health_component.hp == maxi(0, p2.health_component.max_hp - floori(ratio))
             and is_equal_approx(float(p2.health_component.get_meta(
-                "design_throw_fraction", 0.0)), ratio),
-            "Garden item %d applies exact size/10000 fractional Design damage"
+                "design_throw_fraction", 0.0)), fmod(ratio, 1.0)),
+            "Garden item %d applies exact area/70 damage"
                 % int(kind))
 
     game.reset_garden_for_round()

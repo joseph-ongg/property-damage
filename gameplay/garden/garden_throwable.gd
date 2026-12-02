@@ -33,8 +33,8 @@ signal impact_feedback(player_index: int, exact_damage: float,
     applied_hp: int, blocked: bool)
 var mushroom_source_index: int = 0
 var consumed: bool = false
-var last_thrower_index: int = 0
 var _impact_spent: bool = false
+var _art_hitbox := Rect2(-10, -12, 20, 20)
 var _fallback_burn_remaining: int = 1
 var _fallback_burn_elapsed: float = 0.0
 var _fallback_burning: bool = false
@@ -45,8 +45,14 @@ func _ready() -> void:
     width = 19.0 if kind == Kind.APPLE else 28.0
     if kind == Kind.MUSHROOM:
         width = 36.0
+        var texture := MUSHROOM_RED if mushroom_source_index == 0 else MUSHROOM_BLUE
+        var used := texture.get_image().get_used_rect()
+        _art_hitbox = Rect2(Vector2(used.position) * 2.0 - texture.get_size(), Vector2(used.size) * 2.0)
     elif kind == Kind.HOSE_END:
         width = 16.0
+        var used := HOSE_END_ART.get_image().get_used_rect()
+        _art_hitbox = Rect2(Vector2(used.position) * 2.0 - HOSE_END_ART.get_size() + Vector2(16, 3),
+            Vector2(used.size) * 2.0)
     pickup_radius = 62.0
     _fallback_burn_remaining = provisional_burn_hp
     # Austin's unmerged version inherits an item/tag base with a _ready()
@@ -80,30 +86,20 @@ func can_pick_up(player: GameplayPlayer) -> bool:
 func throw_from(player: GameplayPlayer) -> bool:
     if not super.throw_from(player):
         return false
-    last_thrower_index = player.player_index
     _impact_spent = false
     return true
 
 
-func _throw_pixel_area() -> float:
-    var visible_size := Vector2(20.0, 20.0)  # Existing '?' marker pixels
-    if kind == Kind.MUSHROOM:
-        var painted: Texture2D = MUSHROOM_RED if mushroom_source_index == 0 else MUSHROOM_BLUE
-        visible_size = Vector2(painted.get_image().get_used_rect().size) * 2.0
-    elif kind == Kind.HOSE_END:
-        visible_size = Vector2(HOSE_END_ART.get_image().get_used_rect().size) * 2.0
+func _throw_hitbox() -> Rect2:
     if design_art_size_override.x > 0.0 and design_art_size_override.y > 0.0:
-        visible_size = design_art_size_override
-    return visible_size.x * visible_size.y
+        return Rect2(_art_hitbox.get_center() - design_art_size_override * 0.5, design_art_size_override)
+    return _art_hitbox
 
 
 func _apply_throw_damage_to_player(target: GameplayPlayer) -> void:
-    # Share Austin's exact formula and Eva's integer-HP fractional ledger.
-    # Do not call the legacy player's ceili(float) damage path, which used
-    # to turn a 0.04HP '?' apple into an unjustified whole 1HP hit.
     var before := target.health_component.hp
     var blocked := target.health_component.is_invulnerable() or not target.health_component.is_alive()
-    var exact_damage := _throw_pixel_area() / 10000.0
+    var exact_damage := _throw_damage()
     super._apply_throw_damage_to_player(target)
     _impact_spent = true
     if fragile:
@@ -111,37 +107,11 @@ func _apply_throw_damage_to_player(target: GameplayPlayer) -> void:
         flying = false
         flight_velocity = Vector2.ZERO
         visible = false
-    else:
-        flight_velocity = Vector2.ZERO
     var applied := before - target.health_component.hp
     impact_feedback.emit(target.player_index, exact_damage, applied, blocked)
     if applied > 0:
         hit_player.emit(target.player_index, applied)
 
-
-func _physics_process(delta: float) -> void:
-    var was_flying := flying
-    var before := global_position
-    # Preserve Austin's swept world/prop physics. Its player-hit hook now
-    # dispatches to this Garden visual-footprint adapter exactly once.
-    super._physics_process(delta)
-    if not was_flying or consumed or _impact_spent or carried_by != null:
-        return
-    var arena := get_parent().get_parent()
-    for index in [1, 2]:
-        if index == last_thrower_index:
-            continue
-        var player := arena.get_node_or_null("Player%d" % index) as GameplayPlayer
-        if player == null or player.health_component == null:
-            continue
-        var center := player.global_position + Vector2(0, -12)
-        var closest := Geometry2D.get_closest_point_to_segment(center, before, global_position)
-        if center.distance_to(closest) > 27.0:
-            continue
-        _apply_throw_damage_to_player(player)
-        if not _hit_players.has(index):
-            _hit_players.append(index)
-        break
 
 func _process(delta: float) -> void:
     super._process(delta)
