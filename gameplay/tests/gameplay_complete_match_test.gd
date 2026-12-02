@@ -21,11 +21,18 @@ func _run() -> void:
     var menu := (load(menu_path) as PackedScene).instantiate()
     root.add_child(menu)
     await physics_frame
+<<<<<<< HEAD
     check(menu.list.get_child_count() == 3,
         "Angela 55fe753 owns the original title and two arena buttons")
     check(menu.MAPS[1]["path"] == "res://gameplay/LevelSelection/GardenPlaceholder.tscn"
         and ResourceLoader.exists(menu.MAPS[1]["path"]),
         "Angela's original Garden destination works through a playable adapter")
+=======
+    check(menu.player1_select.item_count == 3 and menu.player2_select.item_count == 3,
+        "Angela's new menu preserves both character selectors")
+    check(menu.MAPS[1]["path"] == "res://gameplay/garden/garden_level.tscn",
+        "Garden button now opens a playable scene")
+>>>>>>> suwen/full-game-integration-20261114
     check(menu.MAPS.size() == 2, "only two confirmed arenas are advertised")
     menu.queue_free()
 
@@ -37,6 +44,7 @@ func _run() -> void:
     var manager := garden.get_node("MatchManager") as GameplayMatchManager
     var grid := garden.get_node("MaterialGrid") as MaterialGrid
     check(manager.player1 == p1 and manager.player2 == p2, "Garden shares the real match manager")
+<<<<<<< HEAD
     check(garden.get_node("GardenItems").get_child_count() == 5
         and garden.has_node("GardenItems/Gnome1")
         and garden.has_node("GardenItems/Gnome2"),
@@ -55,6 +63,12 @@ func _run() -> void:
         if rose_cells > 0:
             break
     check(rose_cells > 0, "Garden sources flammable fuel from actual Art Team pixels")
+=======
+    check(garden.get_node("GardenItems").get_child_count() == 3,
+        "Garden has three distinct destructible environment objects")
+    check(grid.get_cell_material(18, 17) == MaterialGrid.Materials.WOOD,
+        "Garden rose trellis is flammable through Ethan's MaterialGrid")
+>>>>>>> suwen/full-game-integration-20261114
 
     var bolt := GameplayMagicBolt.new()
     garden.get_node("Projectiles").add_child(bolt)
@@ -75,6 +89,7 @@ func _run() -> void:
         "first lethal hit ends round and awards P1 one win")
     check(manager.panel.visible and not p1.is_physics_processing(),
         "finished round shows winner overlay and freezes combat")
+<<<<<<< HEAD
     check(p2.knocked_out and p2.sprite.rotation != 0.0 and p2.get_node("NameTag").text == "KO",
         "defeated fighter has a distinct KO pose before the result panel")
     manager.continue_after_round()
@@ -82,6 +97,11 @@ func _run() -> void:
         "next round resets Eva's Health and both player positions")
     check(not p2.knocked_out and is_zero_approx(p2.sprite.rotation) and p2.get_node("NameTag").text == "P2",
         "new round restores normal character sprite and P2 name tag")
+=======
+    manager.continue_after_round()
+    check(not manager.round_over and p1.health.hp == p1.health.max_hp and p2.health.hp == p2.health.max_hp,
+        "next round resets Eva's Health and both player positions")
+>>>>>>> suwen/full-game-integration-20261114
     check(manager.round_number == 2 and manager.p1_wins == 1,
         "round scores survive a round reset")
     p2.health.take_damage(1000)
@@ -110,7 +130,10 @@ func _run() -> void:
     p1.health._invuln_left = 0.0
     var bridge := garden.get_node("FireBridge") as GameplayFireBridge
     var cell := bridge.world_to_cell(p1.global_position + Vector2(0, 13))
+<<<<<<< HEAD
     var original_cell_material := grid.get_cell_material(cell.x, cell.y)
+=======
+>>>>>>> suwen/full-game-integration-20261114
     grid.set_cell_material(cell.x, cell.y, MaterialGrid.Materials.WOOD)
     grid.ignite(cell.x, cell.y)
     var before_fire := p1.health.hp
@@ -129,10 +152,17 @@ func _run() -> void:
     check(rose.destroyed_item and p1.attack_damage > original_attack,
         "destroying Garden object increases attack damage by five percent")
     manager.new_match()
+<<<<<<< HEAD
     check(not rose.destroyed_item and rose.hp == rose.max_hp and rose.global_position == Vector2(210, 243),
         "new match restores destroyed Garden items to their original HP and position")
     check(not grid.is_burning(cell.x, cell.y) and grid.get_cell_material(cell.x, cell.y) == original_cell_material,
         "new match restores actual Art Team mask material and clears old fire")
+=======
+    check(not rose.destroyed_item and rose.hp == rose.max_hp and rose.global_position == Vector2(280, 302),
+        "new match restores destroyed Garden items to their original HP and position")
+    check(not grid.is_burning(cell.x, cell.y) and grid.get_cell_material(cell.x, cell.y) == MaterialGrid.Materials.AIR,
+        "new match restores original terrain material and clears old fire")
+>>>>>>> suwen/full-game-integration-20261114
     garden.queue_free()
     await physics_frame
 

@@ -49,11 +49,18 @@ func _run() -> void:
 
     var garden := (load("res://gameplay/LevelSelection/GardenPlaceholder.tscn") as PackedScene).instantiate()
     root.add_child(garden)
+<<<<<<< HEAD
     check(garden.name == "GardenBattle" and garden.has_node("GardenItems")
         and garden.has_node("GardenVisuals"),
         "Angela's unchanged Garden path now opens a real playable arena")
     check(FileAccess.file_exists("res://gameplay/garden/art_generated/garden_stage_background.png"),
         "Garden visuals reconstruct the original Piskel source at integer scale")
+=======
+    check((garden.get_node("Sprite2D") as Sprite2D).texture.resource_path == exported + "garden.png",
+        "Angela's Garden placeholder uses latest Art Team background")
+    check(garden.has_node("Backtomenu") and garden.has_node("ArtPreviewNotice"),
+        "Garden preview retains Angela's navigation and identifies itself as preview")
+>>>>>>> suwen/full-game-integration-20261114
     garden.queue_free()
 
     var gallery := (load("res://gameplay/art_team/art_gallery.tscn") as PackedScene).instantiate()

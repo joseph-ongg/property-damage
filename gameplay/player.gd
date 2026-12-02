@@ -80,11 +80,14 @@ var _original_jump_speed: float = 0.0
 # Austin's item-destruction damage progression; Health remains Eva's single HP source.
 var attack_damage: float = 10.0
 var destroyed_objects: int = 0
+<<<<<<< HEAD
 var knocked_out: bool = false
 var in_cover: bool = false
 # Only the polished menu-driven match uses a pre-round input lock; direct
 # prefab / headless Gameplay tests keep their existing independent controls.
 var input_locked: bool = false
+=======
+>>>>>>> suwen/full-game-integration-20261114
 
 
 func _enter_tree() -> void:
@@ -111,7 +114,10 @@ func _ready() -> void:
 	# chooses starting/max HP and listens to its existing signals.
 	health.changed.connect(_on_health_changed)
 	health.damaged.connect(_on_health_damaged)
+<<<<<<< HEAD
 	health.died.connect(_on_health_died)
+=======
+>>>>>>> suwen/full-game-integration-20261114
 	hazard.enabled = true
 	hazard.damage_interval = RULES.fire_tick_seconds
 	hazard.touched_fire.connect(_on_fire_contact)
@@ -250,6 +256,7 @@ func _on_health_damaged(_amount: int) -> void:
 	show_hurt_pose()
 
 
+<<<<<<< HEAD
 func _on_health_died() -> void:
 	# Immediately change the defeated fighter's visual state before
 	# MatchManager freezes physics. No second HP or AnimationTree is created.
@@ -262,6 +269,8 @@ func _on_health_died() -> void:
 	_update_character_sprite(false)
 
 
+=======
+>>>>>>> suwen/full-game-integration-20261114
 ## Item and combat adapters: don't create a second HP store.
 func take_damage(amount: float, _auto_respawn: bool = true) -> bool:
 	return health.take_damage(maxi(1, roundi(amount)))
@@ -285,6 +294,7 @@ func reward_destruction() -> void:
 
 
 func respawn(reset_health: bool = true) -> void:
+<<<<<<< HEAD
 	knocked_out = false
 	in_cover = false
 	_hurt_pose_remaining = 0.0
@@ -292,6 +302,8 @@ func respawn(reset_health: bool = true) -> void:
 	sprite.rotation = 0.0
 	sprite.modulate = Color.WHITE
 	$NameTag.text = "P%d" % player_index
+=======
+>>>>>>> suwen/full-game-integration-20261114
 	global_position = _spawn
 	velocity = Vector2.ZERO
 	motor.reset()
@@ -299,7 +311,10 @@ func respawn(reset_health: bool = true) -> void:
 	platform_drop.reset(self)
 	if reset_health:
 		health.reset()
+<<<<<<< HEAD
 	_update_character_sprite(false)
+=======
+>>>>>>> suwen/full-game-integration-20261114
 
 
 func character_design_info() -> Dictionary:

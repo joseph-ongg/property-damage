@@ -4,8 +4,11 @@
 ## This is deliberately distinct from headless unit tests.
 extends SceneTree
 
+<<<<<<< HEAD
 const Selection = preload("res://gameplay/characters/character_selection_state.gd")
 
+=======
+>>>>>>> suwen/full-game-integration-20261114
 var failures: Array[String] = []
 var screenshots: Array[String] = []
 const EVIDENCE := "/tmp/property_damage_playtest_20261114_"
@@ -27,10 +30,14 @@ func frames(count: int) -> void:
 
 
 func capture(name: String) -> void:
+<<<<<<< HEAD
     # Avoid a renderer callback starvation when a match has just frozen
     # physics; request a frame explicitly in the diagnostic GUI runner.
     await process_frame
     RenderingServer.force_draw(false)
+=======
+    await RenderingServer.frame_post_draw
+>>>>>>> suwen/full-game-integration-20261114
     var texture := root.get_texture()
     if texture == null:
         check(false, "display texture for " + name)
@@ -62,9 +69,14 @@ func _run() -> void:
     await frames(4)
     await capture("01_menu")
 
+<<<<<<< HEAD
     # Angela's 55fe753 page selects maps only. Set optional Gameplay
     # characters directly as a test fixture (not via invented pickers).
     Selection.choose("mage", "ninja")
+=======
+    menu.player1_select.select(0) # Mage
+    menu.player2_select.select(1) # Ninja
+>>>>>>> suwen/full-game-integration-20261114
     var garden_button: Button
     for child in menu.list.get_children():
         if child is Button and child.text == "Garden":
@@ -87,7 +99,10 @@ func _run() -> void:
         "character selections reach actual fighter instances")
     await capture("02_garden")
 
+<<<<<<< HEAD
     await create_timer(2.9).timeout
+=======
+>>>>>>> suwen/full-game-integration-20261114
     var x0 := p1.global_position.x
     Input.action_press("p1_right")
     await frames(14)
@@ -126,7 +141,10 @@ func _run() -> void:
 
     match_manager.continue_button.pressed.emit()
     await frames(5)
+<<<<<<< HEAD
     await create_timer(2.9).timeout
+=======
+>>>>>>> suwen/full-game-integration-20261114
     check(not match_manager.round_over and p2.health.hp == p2.health.max_hp,
         "next-round UI button resets fighter health")
     p1.global_position = Vector2(110, 455)
@@ -154,9 +172,12 @@ func _run() -> void:
     var living := current_scene
     check(living != null and living.has_node("GameplayMSD"), "Living Room map button loads Austin's room")
     var room := living.get_node("GameplayMSD")
+<<<<<<< HEAD
     # An explicit Gameplay character fixture triggers the 3-2-1 intro in
     # each arena; let Living Room unlock before testing pickup and sparks.
     await create_timer(2.9).timeout
+=======
+>>>>>>> suwen/full-game-integration-20261114
     p1 = room.get_node("Player1") as GameplayPlayer
     var book := room.get_node("Books/FloorBooks") as GameplayBurnableProp
     await capture("06_living_room")

@@ -181,11 +181,14 @@ func _draw() -> void:
 		for offset in [-5.0, 0.0, 5.0]:
 			draw_line(Vector2(-7.0, offset - 7.0), Vector2(7.0, offset + 7.0), Color("#f2d2ad"), 2.0)
 		return
+<<<<<<< HEAD
 	# Jewel-colored original arcane sigil adds the cast VFX without
 	# changing fireball collisions, physics, or upstream Simulation logic.
 	if _age < 0.25:
 		var sigil: Texture2D = SPELL_SIGILS[int(_age * 17.0) % SPELL_SIGILS.size()]
 		draw_texture(sigil, Vector2(-32, -32), Color(1, 1, 1, 0.72 - 1.7 * _age))
+=======
+>>>>>>> suwen/full-game-integration-20261114
 	var frame: Texture2D = FIRE_FRAMES[int(_age * 14.0) % FIRE_FRAMES.size()]
 	# Flip the comet trail when flying to the left. Pixel edges stay crisp.
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(float(direction), 1.0))

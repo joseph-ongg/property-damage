@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Property Damage — Angela V2 + corrected fantasy UI / Garden
 
 > **2026-11-15 new branch:** First parent is Angela's map-selection
@@ -11,6 +12,10 @@
 
 # Property Damage — Full Local Gameplay Integration (November 14, 2026)
 
+=======
+# Property Damage — Full Local Gameplay Integration (November 14, 2026)
+
+>>>>>>> suwen/full-game-integration-20261114
 > **Status:** Playable local integration candidate with current upstream WindModel, Austin item mechanics, Eva Health/fall damage, Angela MapSelection v2, Art Team Piskel assets, and reusable best-of-three combat. **Not** an official upstream release; the planned third arena, production Garden polish and confirmed Werewolf attack are still pending. See [Full integration handoff](gameplay/FULL_INTEGRATION.md).
 
 [Getting started](#getting-started) · [Controls](#controls) · [Features](#implemented-features) · [Code map](#code-map) · [Tests](#testing) · [Credits](#code-and-art-attribution)
@@ -19,12 +24,16 @@
 
 1. Install **Godot 4.7.2 Standard** (GDScript; the .NET edition is not required).
 2. Import the repository root containing `project.godot` into Godot.
+<<<<<<< HEAD
 3. Press **F5** to open the original fantasy-pixel Title Screen.
    Choose LOCAL VERSUS to open **Angela's 55fe753 two-map menu**.
    The character gallery is decorative; map buttons open the playable
    Living Room or Garden. The independent Gameplay character-selection
    state can still be exercised in tests, but Angela's V2 UI has not yet
    implemented character pickers.
+=======
+3. Press **F5** to open Angela's updated character and map selection menu. Pick any two characters and enter either playable Living Room or Garden. Direct Living Room playtest remains at `gameplay/playtest_main.tscn` (F6).
+>>>>>>> suwen/full-game-integration-20261114
 4. To try the unrelated fantasy prototype, open `gameplay/demo/gameplay_test.tscn` and press **F6**. Its Moonlit Ruins theme, collectibles, brazier objectives, and victory conditions are *not* confirmed team requirements.
 
 ## Controls
@@ -72,7 +81,11 @@ Down+Jump only drops through one-way platforms; it does not jump from solid floo
 ### Not implemented or not yet approved
 
 - Third arena, final Garden-specific physics and scenery, final Werewolf attack approval, full game-balance pass, and final Art Team animations.
+<<<<<<< HEAD
 - Final team QA/sign-off. This branch is published for review but not merged.
+=======
+- Official upstream merge and team QA/sign-off. The present candidate is local-only.
+>>>>>>> suwen/full-game-integration-20261114
 
 ## Code map
 

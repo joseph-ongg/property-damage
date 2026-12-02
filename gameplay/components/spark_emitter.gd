@@ -40,7 +40,11 @@ func cast_spark(world_center: Vector2, facing: int, bridge: GameplayFireBridge, 
 	_tint = tint
 	_cooldown_remaining = cooldown
 	_flash_remaining = flash_duration
+<<<<<<< HEAD
 
+=======
+	
+>>>>>>> suwen/full-game-integration-20261114
 	# Use target_override if provided, otherwise default to horizontal reach
 	var target: Vector2
 	if target_override != Vector2.INF:
@@ -49,7 +53,11 @@ func cast_spark(world_center: Vector2, facing: int, bridge: GameplayFireBridge, 
 	else:
 		_last_target_offset = Vector2(float(_direction) * reach, 0)
 		target = world_center + _last_target_offset
+<<<<<<< HEAD
 
+=======
+		
+>>>>>>> suwen/full-game-integration-20261114
 	var accepted := bridge != null and bridge.ignite_world(target)
 	spark_cast.emit(target, accepted)
 	queue_redraw()
@@ -63,13 +71,21 @@ func _draw() -> void:
 	# previous antialiased line/circle glow so Spark uses the same visual scale.
 	var alpha := _flash_remaining / flash_duration
 	var pixel_color := Color(_tint.r, _tint.g, _tint.b, alpha)
+<<<<<<< HEAD
 
+=======
+	
+>>>>>>> suwen/full-game-integration-20261114
 	# Draw particles interpolating toward the target offset
 	for i in range(6):
 		var t := float(i) / 5.0
 		var center := (_last_target_offset * t).round()
 		draw_rect(Rect2(center + Vector2(-2, -2), Vector2(4, 4)), pixel_color)
+<<<<<<< HEAD
 
+=======
+		
+>>>>>>> suwen/full-game-integration-20261114
 	var tip := _last_target_offset.round()
 	draw_rect(Rect2(tip + Vector2(-5, -3), Vector2(10, 6)), Color(1.0, 0.52, 0.19, alpha))
 	draw_rect(Rect2(tip + Vector2(-2, -1), Vector2(4, 3)), Color(1.0, 0.98, 0.77, alpha))

@@ -6,9 +6,12 @@ signal round_finished(winner_index: int, scores: Array[int])
 signal match_finished(winner_index: int)
 
 const RULES: GameplayTuning = preload("res://gameplay/tuning/gameplay_balance.tres")
+<<<<<<< HEAD
 const U = preload("res://gameplay/presentation/stylekit.gd")
 const Selection = preload("res://gameplay/characters/character_selection_state.gd")
 const TITLE := "res://gameplay/presentation/main_menu.tscn"
+=======
+>>>>>>> suwen/full-game-integration-20261114
 const MENU_SCENE := "res://gameplay/MapSelection/map_select.tscn"
 
 @export_node_path("GameplayPlayer") var player1_path: NodePath = NodePath("../Player1")
@@ -18,19 +21,26 @@ const MENU_SCENE := "res://gameplay/MapSelection/map_select.tscn"
 var player1: GameplayPlayer
 var player2: GameplayPlayer
 var round_number: int = 1
+<<<<<<< HEAD
 var round_seconds_left: float = 120.0
 var _last_display_seconds: int = -1
+=======
+>>>>>>> suwen/full-game-integration-20261114
 var p1_wins: int = 0
 var p2_wins: int = 0
 var round_over: bool = false
 var match_over: bool = false
 
 var score_label: Label
+<<<<<<< HEAD
 var round_text_label: Label
+=======
+>>>>>>> suwen/full-game-integration-20261114
 var panel: PanelContainer
 var headline: Label
 var detail: Label
 var continue_button: Button
+<<<<<<< HEAD
 var new_match_button: Button
 var result_backdrop: TextureRect
 var result_portrait: TextureRect
@@ -48,6 +58,8 @@ var _hud_refresh_age: float = 0.0
 var damage_taken: Array[int] = [0, 0]
 var destroyed_total: Array[int] = [0, 0]
 var _show_countdown: bool = false
+=======
+>>>>>>> suwen/full-game-integration-20261114
 
 # Capture the original state after the parent has seeded all materials.
 var _initial_items: Dictionary = {}
@@ -64,6 +76,7 @@ func _ready() -> void:
         return
     player1.health.died.connect(_on_player_died.bind(1))
     player2.health.died.connect(_on_player_died.bind(2))
+<<<<<<< HEAD
     player1.health.changed.connect(_refresh_health.unbind(2))
     player2.health.changed.connect(_refresh_health.unbind(2))
     player1.health.damaged.connect(_on_hurt.bind(1))
@@ -131,6 +144,11 @@ func _process(delta: float) -> void:
         var tween := create_tween()
         tween.tween_interval(0.55)
         tween.tween_callback(func() -> void: countdown_label.hide())
+=======
+    _create_hud()
+    _refresh_score()
+    call_deferred("_capture_round_state")
+>>>>>>> suwen/full-game-integration-20261114
 
 
 func _capture_round_state() -> void:
@@ -177,8 +195,11 @@ func _reset_level_state() -> void:
         item._burn_damage_age = 0.0
         item._fire_contact_latched = false
         item._fire_damage_call = false
+<<<<<<< HEAD
         if item.has_method("reset_visual_effects"):
             item.call("reset_visual_effects")
+=======
+>>>>>>> suwen/full-game-integration-20261114
         if item is GameplayBurnableProp:
             var prop := item as GameplayBurnableProp
             prop.carried_by = null
@@ -220,6 +241,7 @@ func _reset_level_state() -> void:
                     grid.set_cell_material(x, y, material)
 
 
+<<<<<<< HEAD
 func _make_health_bar(at: Vector2, accent: Color) -> ProgressBar:
     var bar := ProgressBar.new()
     bar.position = at
@@ -316,11 +338,54 @@ func _refresh_health() -> void:
     p2_kind_text.text = "P2 / " + player2.character_kind.to_upper()
     p1_health_text.text = "HP %d / %d    ATK %.1f" % [player1.health.hp, player1.health.max_hp, player1.attack_damage]
     p2_health_text.text = "HP %d / %d    ATK %.1f" % [player2.health.hp, player2.health.max_hp, player2.attack_damage]
+=======
+func _create_hud() -> void:
+    score_label = Label.new()
+    score_label.position = Vector2(340, 12)
+    score_label.size = Vector2(290, 28)
+    score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    score_label.add_theme_color_override("font_color", Color("#f4e6c6"))
+    score_label.add_theme_font_size_override("font_size", 15)
+    add_child(score_label)
+
+    panel = PanelContainer.new()
+    panel.position = Vector2(274, 140)
+    panel.custom_minimum_size = Vector2(410, 260)
+    panel.visible = false
+    add_child(panel)
+    var stack := VBoxContainer.new()
+    stack.add_theme_constant_override("separation", 12)
+    panel.add_child(stack)
+
+    headline = Label.new()
+    headline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    headline.add_theme_font_size_override("font_size", 29)
+    stack.add_child(headline)
+    detail = Label.new()
+    detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    detail.add_theme_font_size_override("font_size", 17)
+    stack.add_child(detail)
+    continue_button = Button.new()
+    continue_button.custom_minimum_size = Vector2(310, 48)
+    continue_button.pressed.connect(continue_after_round)
+    stack.add_child(continue_button)
+    var rematch := Button.new()
+    rematch.text = "New Match"
+    rematch.custom_minimum_size = Vector2(310, 42)
+    rematch.pressed.connect(new_match)
+    stack.add_child(rematch)
+    var maps := Button.new()
+    maps.text = "Character / Map Select"
+    maps.custom_minimum_size = Vector2(310, 42)
+    maps.pressed.connect(back_to_menu)
+    stack.add_child(maps)
+>>>>>>> suwen/full-game-integration-20261114
 
 
 func _refresh_score() -> void:
     if score_label == null:
         return
+<<<<<<< HEAD
     score_label.text = "%d   :   %d" % [p1_wins, p2_wins]
     round_text_label.text = "ROUND %d    ·    %d SEC" % [round_number, ceili(round_seconds_left)]
 
@@ -378,6 +443,9 @@ func _set_environment_running(running: bool) -> void:
         var item := candidate as GameplayInteractableItem
         if item != null and arena.is_ancestor_of(item):
             item.set_process(running)
+=======
+    score_label.text = "P1  %d  :  %d  P2    |    ROUND %d" % [p1_wins, p2_wins, round_number]
+>>>>>>> suwen/full-game-integration-20261114
 
 
 func _on_player_died(loser_index: int) -> void:
@@ -390,16 +458,22 @@ func _on_player_died(loser_index: int) -> void:
     else:
         p2_wins += 1
     match_over = p1_wins >= RULES.rounds_to_win or p2_wins >= RULES.rounds_to_win
+<<<<<<< HEAD
     _set_environment_running(false)
     player1.set_physics_process(false)
     player2.set_physics_process(false)
     destroyed_total[0] += player1.destroyed_objects
     destroyed_total[1] += player2.destroyed_objects
+=======
+    player1.set_physics_process(false)
+    player2.set_physics_process(false)
+>>>>>>> suwen/full-game-integration-20261114
     var projectiles := get_node_or_null(projectile_container_path)
     if projectiles != null:
         for projectile in projectiles.get_children():
             projectile.queue_free()
     _refresh_score()
+<<<<<<< HEAD
     headline.text = "P%d / %s" % [winner_index, "VICTORY!" if match_over else "ROUND WON"]
     detail.text = "BEST OF %d    •    P1: %d   P2: %d" % [2 * RULES.rounds_to_win - 1, p1_wins, p2_wins]
     result_portrait.visible = true
@@ -412,6 +486,12 @@ func _on_player_died(loser_index: int) -> void:
     new_match_button.position = Vector2(21, 255) if match_over else Vector2(259, 255)
     new_match_button.size = Vector2(466, 41) if match_over else Vector2(228, 41)
     result_backdrop.visible = true
+=======
+    headline.text = "P%d WINS %s" % [winner_index, "THE MATCH!" if match_over else "THE ROUND!"]
+    detail.text = "Best of %d    |    P1: %d    P2: %d" % [2 * RULES.rounds_to_win - 1, p1_wins, p2_wins]
+    continue_button.visible = not match_over
+    continue_button.text = "Next Round (R)"
+>>>>>>> suwen/full-game-integration-20261114
     panel.visible = true
     round_finished.emit(winner_index, [p1_wins, p2_wins])
     if match_over:
@@ -428,8 +508,11 @@ func continue_after_round() -> void:
 func new_match() -> void:
     p1_wins = 0
     p2_wins = 0
+<<<<<<< HEAD
     damage_taken = [0, 0]
     destroyed_total = [0, 0]
+=======
+>>>>>>> suwen/full-game-integration-20261114
     round_number = 1
     match_over = false
     _reset_round()
@@ -437,6 +520,7 @@ func new_match() -> void:
 
 func _reset_round() -> void:
     _reset_level_state()
+<<<<<<< HEAD
     for mechanics in ["GardenMechanics", "ObservatoryMechanics"]:
         if get_parent().has_node(mechanics):
             get_parent().get_node(mechanics).reset_mechanics()
@@ -445,6 +529,10 @@ func _reset_round() -> void:
         player.respawn(true)
         # Start every new round with Eva's neutral, forward Spark aim.
         player.get_node("SparkAim").reset_aim()
+=======
+    for player: GameplayPlayer in [player1, player2]:
+        player.respawn(true)
+>>>>>>> suwen/full-game-integration-20261114
         player.destroyed_objects = 0
         player.attack_damage = RULES.base_attack_damage
         player.set_physics_process(true)
@@ -453,6 +541,7 @@ func _reset_round() -> void:
         for projectile in projectiles.get_children():
             projectile.queue_free()
     round_over = false
+<<<<<<< HEAD
     round_seconds_left = RULES.round_seconds
     _last_display_seconds = -1
     panel.visible = false
@@ -462,6 +551,10 @@ func _reset_round() -> void:
     _refresh_health()
     if _show_countdown:
         _start_countdown()
+=======
+    panel.visible = false
+    _refresh_score()
+>>>>>>> suwen/full-game-integration-20261114
 
 
 func back_to_menu() -> void:

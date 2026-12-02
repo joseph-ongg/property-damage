@@ -23,8 +23,11 @@
 [ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_oak.png" id="23_oak"]
 [ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_teal.png" id="24_teal"]
 [ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_walnut.png" id="25_walnut"]
+<<<<<<< HEAD
 
 [ext_resource type="Script" path="res://gameplay/presentation/impact_juice.gd" id="30_juice"]
+=======
+>>>>>>> suwen/full-game-integration-20261114
 
 [sub_resource type="RectangleShape2D" id="shape_floor"]
 size = Vector2(960, 40)
@@ -591,6 +594,9 @@ horizontal_alignment = 1
 
 [node name="MatchManager" type="CanvasLayer" parent="."]
 script = ExtResource("26_match")
+<<<<<<< HEAD
 
 [node name="ImpactJuice" type="Node2D" parent="."]
 script = ExtResource("30_juice")
+=======
+>>>>>>> suwen/full-game-integration-20261114
