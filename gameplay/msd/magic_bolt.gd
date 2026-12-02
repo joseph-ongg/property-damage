@@ -29,6 +29,9 @@ const FIRE_FRAMES: Array[Texture2D] = [
 
 var direction: int = 1
 var caster_index: int = 1
+## Design: Ninja attacks appear as shurikens in *both* arenas.
+## Temporary procedural marker until Art Team provides the sprite.
+var projectile_kind: String = "fireball"
 var _age: float = 0.0
 var _resolved: bool = false
 var attack_kind: String = "mage"
@@ -36,6 +39,13 @@ var attack_kind: String = "mage"
 
 func initialize(player: GameplayPlayer) -> void:
 	caster_index = player.player_index
+	match player.character_kind:
+		"ninja":
+			projectile_kind = "shuriken"  # Design-defined, sprite not delivered
+		"werewolf":
+			projectile_kind = "werewolf_unapproved"  # "Shoots cloth?" is not approved
+		_:
+			projectile_kind = "fireball"  # Wizard actual Art Team texture
 	direction = player.facing
 	speed = RULES.bolt_speed * (1.3 if player.character_kind == "ninja" else 1.0)
 	lifetime = 0.14 if player.character_kind == "werewolf" else RULES.bolt_lifetime
@@ -116,6 +126,7 @@ func _hit_combat_target(room: Node, start: Vector2, finish: Vector2) -> String:
 			target = player
 			impact_point = point
 	if target is GameplayInteractableItem:
+<<<<<<< HEAD
 		var item := target as GameplayInteractableItem
 		item.take_damage(RULES.item_hit_damage, caster_index)
 		if attack_kind == "mage":
@@ -126,6 +137,17 @@ func _hit_combat_target(room: Node, start: Vector2, finish: Vector2) -> String:
 				bridge.ignite_world(impact_point)
 			item.ignite()
 		return item.item_name
+=======
+		# Preserve the original Living Room books' scorch art/signal when a
+		# direct item hit is introduced by Austin's more general hit system.
+		# try_scorch already consumes 1 HP; don't apply damage a second time.
+		if target is GameplayBurnableProp and (target as GameplayBurnableProp).item_name == "BOOKS":
+			var book: GameplayBurnableProp = target as GameplayBurnableProp
+			if book.try_scorch(book.global_position, caster_index):
+				return book.item_name
+		(target as GameplayInteractableItem).take_damage(1.0, caster_index)
+		return (target as GameplayInteractableItem).item_name
+>>>>>>> main
 	if target is GameplayPlayer:
 		var attacker: GameplayPlayer = room.get_node("Player%d" % caster_index)
 		(target as GameplayPlayer).take_damage(attacker.attack_damage)
@@ -171,6 +193,7 @@ func _has_clear_path(target: Vector2) -> bool:
 
 
 func _draw() -> void:
+<<<<<<< HEAD
 	if attack_kind == "ninja":
 		# An original small four-point metal shuriken, not a Mage fireball.
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(3, -3), Vector2(9, 0), Vector2(3, 3), Vector2(0, 8), Vector2(-3, 3), Vector2(-9, 0), Vector2(-3, -3)]), Color("#a6d7e5"))
@@ -189,8 +212,19 @@ func _draw() -> void:
 		draw_texture(sigil, Vector2(-32, -32), Color(1, 1, 1, 0.72 - 1.7 * _age))
 =======
 >>>>>>> suwen/full-game-integration-20261114
+=======
+	if projectile_kind == "shuriken" or projectile_kind == "werewolf_unapproved":
+		# Without approved attack art, show a small literal '?' placeholder.
+		# Shared damage, item hit ordering and projectile movement stay intact.
+		var base := Color("#667c91") if projectile_kind == "shuriken" else Color("#8c8074")
+		draw_rect(Rect2(-10, -10, 20, 20), base)
+		draw_rect(Rect2(-10, -10, 20, 20), Color("#f2f1e9"), false, 1.5)
+		draw_string(ThemeDB.fallback_font, Vector2(-4.5, 5.0), "?",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fdfaf1"))
+		return
+>>>>>>> main
 	var frame: Texture2D = FIRE_FRAMES[int(_age * 14.0) % FIRE_FRAMES.size()]
-	# Flip the comet trail when flying to the left. Pixel edges stay crisp.
+	# Wizard flame texture remains the unchanged Art Team image.
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(float(direction), 1.0))
 	draw_texture(frame, Vector2(-12, -8))
 	draw_set_transform(Vector2.ZERO)

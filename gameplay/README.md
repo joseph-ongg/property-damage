@@ -74,6 +74,9 @@ Run an individual test from the repository root using Godot 4.7.2 Standard:
 | `gameplay_simulation_contract_test.gd` | Integration behavior against main's scaffold or the installed Ethan grid |
 | `gameplay_grid_scene_handoff_test.gd` | Active MSD scene wiring, material seeding, Spark, and grid replacement smoke test |
 | `gameplay_furniture_fire_test.gd` | Hidden bookshelf/table fuel, direct and fireball ignition, and simulation spread |
+| `gameplay_item_fuel_ownership_test.gd` | Resting-book fuel ownership, cleanup safety, overlaps, fire delay, and round reset |
+| `gameplay_item_fuel_capability_test.gd` | Native-grid capability guard disables book fuel without touching existing materials |
+| `gameplay_ash_remnant_test.gd` | Fire-only item ash transfer, falling/support loss, no extra rewards, and arena cleanup |
 | `gameplay_advanced_test.gd` | Double jumps, air momentum, book pickup, and appliances |
 | `gameplay_full_flow_test.gd` | Combined two-player movement, double jumps, Spark, drops, interactions, simultaneous magic, and long play |
 | `gameplay_keyboard_chords_test.gd` | Physical Shift+W, concurrent keyboard controls, and F/Enter Spark |
@@ -132,11 +135,16 @@ retain their source width/height ratios. These changes apply to the isolated
 Gameplay arena, not to the production Arena scene owned by other teams.
 
 Spark's demo material seeding includes bookshelf standing height (grid
-row 19). The room controller adds WOOD to each flammable item's actual
-hit rectangle, including the fridge and AC. Both the temporary floor
-material grid and the fire overlay continue to use the **same** MaterialGrid
-node, so no duplicate material state is introduced. The hit effects and fire
-visuals use hard-edge pixel rectangles rather than blurred anti-aliased glows.
+row 19). The room controller seeds non-book flammable item hit rectangles,
+including the fridge and AC. Books contribute WOOD only while resting in the
+room; pickup, flight, support loss, destruction, and node exit release their
+tracked cells. Shared book cells retain per-book ownership, and cleanup restores
+only unchanged, non-burning cells whose material-write version still matches.
+Existing map/furniture materials and fire state remain owned by the shared
+MaterialGrid. Both the temporary floor material grid and the fire overlay
+continue to use that same grid, so no duplicate material or fire state is
+introduced. The hit effects and fire visuals use hard-edge pixel rectangles
+rather than blurred anti-aliased glows.
 The production material grid remains Simulation-owned.
 
 ## 11. Design map, official Simulation snapshot, and second Art pose

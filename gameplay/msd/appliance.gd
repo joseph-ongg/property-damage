@@ -5,6 +5,8 @@ extends GameplayInteractableItem
 enum Device { FRIDGE, FAN, AC, COMPUTER }
 signal state_changed(device: int, state: bool, player_index: int)
 
+signal vanished(device: int)
+
 # These pixel sprites were cropped from the Art subteam's furniture sheet in
 # the shared MidSem deck, not generated. Physics and interaction stay as-is.
 const TEAM_FRIDGE: Texture2D = preload("res://gameplay/msd/art/team_fridge.png")
@@ -16,12 +18,12 @@ const TEAM_MONITOR: Texture2D = preload("res://gameplay/msd/art/team_monitor.png
 const FAN_REAR: Texture2D = preload("res://gameplay/props/fan/sprites/rear.png")
 const FAN_FRONT: Texture2D = preload("res://gameplay/props/fan/sprites/front.png")
 const FAN_BLADES: Array[Texture2D] = [
-    preload("res://gameplay/props/fan/sprites/blade_0.png"),
-    preload("res://gameplay/props/fan/sprites/blade_1.png"),
-    preload("res://gameplay/props/fan/sprites/blade_2.png"),
-    preload("res://gameplay/props/fan/sprites/blade_3.png"),
-    preload("res://gameplay/props/fan/sprites/blade_4.png"),
-    preload("res://gameplay/props/fan/sprites/blade_5.png"),
+	preload("res://gameplay/props/fan/sprites/blade_0.png"),
+	preload("res://gameplay/props/fan/sprites/blade_1.png"),
+	preload("res://gameplay/props/fan/sprites/blade_2.png"),
+	preload("res://gameplay/props/fan/sprites/blade_3.png"),
+	preload("res://gameplay/props/fan/sprites/blade_4.png"),
+	preload("res://gameplay/props/fan/sprites/blade_5.png"),
 ]
 const FAN_RECT := Rect2(-24, -31, 48, 56)
 
@@ -59,6 +61,17 @@ const MONITOR_RENDER_RECT := Rect2(-25, -32, 50, 39)
 @export var fan_blade_override: SpriteFrames
 
 @export_range(0.25, 1.0, 0.05) var cold_speed_scale: float = 0.45  # 开启后区域内速度约为 45%。 / While the AC is on, nearby movement targets 45% of normal speed.
+# Fan plug state is not yet exposed by Gameplay interaction. This remains an
+# explicit adapter limitation; fire wind stays off while plug state is false.
+@export var fan_plugged_in: bool = false
+# AC fire wind currently uses switched_on, a downward direction, and the
+# existing circular effect_radius. Its direction/range are adapter defaults.
+@export var ac_fire_wind_enabled: bool = true
+var simulation_fire_wind_enabled: bool = true
+
+@export var char_vanish_delay: float = 1.5  # computer only
+var gone: bool = false
+var _char_age: float = 0.0
 
 var switched_on: bool = false
 var charred: bool = false
@@ -80,15 +93,15 @@ func _apply_device_defaults() -> void:
 			hit_size = FRIDGE_RENDER_RECT.size
 			hit_offset = FRIDGE_RENDER_RECT.get_center()
 		Device.FAN:
-			max_hp = 20.0
+			max_hp = 10.0
 			hit_size = FAN_RECT.size
 			hit_offset = FAN_RECT.get_center()
 		Device.AC:
-			max_hp = 20.0
+			max_hp = 10.0
 			hit_size = AC_RENDER_RECT.size
 			hit_offset = AC_RENDER_RECT.get_center()
 		Device.COMPUTER:
-			max_hp = 15.0
+			max_hp = 7.0
 			hit_size = MONITOR_RENDER_RECT.size
 			hit_offset = MONITOR_RENDER_RECT.get_center()
 
@@ -101,6 +114,16 @@ func _on_destroyed(_source_player: int) -> void:
 		state_changed.emit(int(device), false, -1)
 	queue_redraw()
 
+
+func vanish() -> void:
+	if gone:
+		return
+	gone = true
+	switched_on = false
+	charred = true  # reuses every existing "unusable" check
+	state_changed.emit(int(device), false, -1)
+	vanished.emit(device)
+	queue_redraw()
 
 # The fan is drawn on the table; its node origin is above a standing player's
 # interaction height. Use the base/control point, not the artwork's origin.
@@ -132,12 +155,15 @@ func interact(player: GameplayPlayer) -> bool:
 # when it owns power state; -1 identifies an external rather than player input.
 # Repeated assignments are idempotent and emit no duplicate state signal.
 func set_fan_power(powered: bool, source_player_index: int = -1) -> void:
+	if device != Device.FAN or switched_on == powered or gone:
+		return
 	if device != Device.FAN or switched_on == powered:
 		return
 	switched_on = powered
 	state_changed.emit(int(device), switched_on, source_player_index)
 	queue_redraw()
 
+<<<<<<< HEAD
 
 ## Stable external control: AC is now as accessible as Fan to Simulation.
 func set_ac_power(powered: bool, source_player_index: int = -1) -> void:
@@ -187,11 +213,43 @@ func simulation_wind_state() -> Dictionary:
 	}
 
 
+=======
+>>>>>>> main
 func fan_runtime_state() -> Dictionary:
 	return {"id": simulation_id, "powered": switched_on,
-		"operational": not charred, "facing_left": fan_facing_left,
+		"plugged_in": fan_plugged_in, "operational": not charred, "facing_left": fan_facing_left,
 		"effect_radius": effect_radius, "force_x": get_fan_force_x(),
 		"wind_local_rect": fan_wind_local_rect()}
+
+
+## Gameplay-to-Simulation wind adapter. The Simulation core only sees the
+## stable three-method source contract in WindModel and never references this class.
+func simulation_wind_is_active() -> bool:
+	if not simulation_fire_wind_enabled:
+		return false
+	if charred or not switched_on:
+		return false
+	if device == Device.FAN:
+		return fan_plugged_in
+	if device == Device.AC:
+		return ac_fire_wind_enabled
+	return false
+
+
+func simulation_wind_direction() -> Vector2:
+	if device == Device.FAN:
+		return Vector2.LEFT if fan_facing_left else Vector2.RIGHT
+	if device == Device.AC:
+		return Vector2.DOWN
+	return Vector2.ZERO
+
+
+func simulation_wind_contains(world_point: Vector2) -> bool:
+	if device == Device.FAN:
+		return fan_wind_contains(world_point)
+	if device == Device.AC:
+		return global_position.distance_to(world_point) <= effect_radius
+	return false
 
 
 func get_fan_force_x() -> float:
@@ -252,6 +310,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if gone or ash_visual_transferred:
+		return
 	var gold := Color("e8ba79") if switched_on else Color("8f8985")
 	match device:
 		Device.FRIDGE:

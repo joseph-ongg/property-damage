@@ -5,6 +5,7 @@ extends GameplayInteractableItem
 signal scorched_by(player_index: int)
 signal picked_up_by(player_index: int)
 signal thrown_by(player_index: int)
+signal fuel_placement_changed
 
 @export_range(14.0, 70.0, 1.0) var spark_radius: float = 32.0
 @export var width: float = 31.0
@@ -25,6 +26,7 @@ var _support: CollisionObject2D = null
 var _support_last_position: Vector2 = Vector2.ZERO
 var _watch_resting: bool = false
 var _rest_slide_speed: float = 0.0
+var _initial_support_pending: bool = false
 
 var scorched: bool = false
 var flash_left: float = 0.0
@@ -39,12 +41,34 @@ func _ready() -> void:
 			tags.append("throwable")
 	super._ready()
 	destroyed.connect(_on_destroyed)
+	_initial_support_pending = true
+	call_deferred("_initialize_initial_support")
 
 
 func _on_destroyed(_source_player: int) -> void:
 	carried_by = null
 	flying = false
 	flight_velocity = Vector2.ZERO
+	_initial_support_pending = false
+	_reset_resting()
+
+
+func _initialize_initial_support() -> void:
+	if not is_inside_tree() or destroyed_item or carried_by != null or flying:
+		_initial_support_pending = false
+		return
+	if _watch_resting:
+		_initial_support_pending = false
+		return
+	var contact := _bottom_support()
+	if contact.is_empty():
+		return
+	_settle(contact.collider as CollisionObject2D, 0.0)
+	_initial_support_pending = false
+
+
+func provides_grid_fuel() -> bool:
+	return not destroyed_item and carried_by == null and not flying and _watch_resting
 
 
 func can_pick_up(player: GameplayPlayer) -> bool:
@@ -56,10 +80,12 @@ func pick_up(player: GameplayPlayer) -> bool:
 		return false
 	carried_by = player
 	flying = false
+	_initial_support_pending = false
 	_reset_resting()
 	flight_velocity = Vector2.ZERO
 	global_position = player.global_position + Vector2(player.facing * 22, -22)
 	picked_up_by.emit(player.player_index)
+	fuel_placement_changed.emit()
 	return true
 
 
@@ -67,6 +93,7 @@ func throw_from(player: GameplayPlayer) -> bool:
 	if carried_by != player or destroyed_item:
 		return false
 	carried_by = null
+	_initial_support_pending = false
 	_reset_resting()
 	global_position = player.global_position + Vector2(player.facing * 27, -22)
 	flight_velocity = Vector2(float(player.facing) * throw_speed + player.velocity.x * 0.35, throw_lift)
@@ -74,16 +101,20 @@ func throw_from(player: GameplayPlayer) -> bool:
 	thrower_index = player.player_index
 	_hit_players.clear()
 	thrown_by.emit(player.player_index)
+	fuel_placement_changed.emit()
 	return true
 
 
 func _physics_process(delta: float) -> void:
 	if carried_by != null:
+		_initial_support_pending = false
 		global_position = carried_by.global_position + Vector2(carried_by.facing * 22, -22)
 	elif flying:
 		_step_flight(delta)
 	elif _watch_resting:
 		_step_resting(delta)
+	elif _initial_support_pending:
+		_initialize_initial_support()
 
 
 func _reset_resting() -> void:
@@ -94,14 +125,18 @@ func _reset_resting() -> void:
 
 
 func _settle(support: CollisionObject2D, momentum: float) -> void:
+	var was_initial_support_pending := _initial_support_pending
 	_support = support
 	_support_last_position = support.global_position if is_instance_valid(support) else Vector2.ZERO
 	_watch_resting = true
+	_initial_support_pending = false
 	# Retain a little horizontal throw momentum, then quickly dissipate it.
 	# This allows a marginally supported book to slide over an edge naturally.
 	_rest_slide_speed = clampf(momentum * 0.35, -125.0, 125.0)
 	flight_velocity = Vector2.ZERO
 	flying = false
+	if not was_initial_support_pending:
+		fuel_placement_changed.emit()
 
 
 func _bottom_support() -> Dictionary:
@@ -111,7 +146,7 @@ func _bottom_support() -> Dictionary:
 	var nearest: Dictionary = {}
 	for offset in [-half_width * 0.55, 0.0, half_width * 0.55]:
 		var foot := global_position + Vector2(offset, 13)
-		var hit := _world_ray(foot + Vector2.UP * 3.0, foot + Vector2.DOWN * 3.0, false)
+		var hit := _world_ray(foot + Vector2.UP * 10.0, foot + Vector2.DOWN * 10.0, false)
 		if not hit.is_empty() and hit.normal.y < -0.5:
 			if nearest.is_empty() or hit.position.y < nearest.position.y:
 				nearest = hit
@@ -119,10 +154,19 @@ func _bottom_support() -> Dictionary:
 
 
 func _step_resting(delta: float) -> void:
+	var previous_position := global_position
 	# Carried by a moving StaticBody2D, but NEVER blindly teleport through
 	# another solid collider. This also handles an elevator reaching a roof.
 	var moved := Vector2.ZERO
 	if is_instance_valid(_support):
+		if _support.is_queued_for_deletion() or _support.collision_layer == 0:
+			_support = null
+			_support_last_position = Vector2.ZERO
+			flight_velocity = Vector2(_rest_slide_speed, 0.0)
+			_reset_resting()
+			flying = true
+			fuel_placement_changed.emit()
+			return
 		moved = _support.global_position - _support_last_position
 		_support_last_position = _support.global_position
 	else:
@@ -148,6 +192,7 @@ func _step_resting(delta: float) -> void:
 				flight_velocity = Vector2.ZERO
 				_reset_resting()
 				flying = true
+				fuel_placement_changed.emit()
 				return
 			else:
 				global_position.y += moved.y
@@ -158,12 +203,15 @@ func _step_resting(delta: float) -> void:
 		_support = contact.collider as CollisionObject2D
 		_support_last_position = _support.global_position if is_instance_valid(_support) else Vector2.ZERO
 		global_position.y = contact.position.y - 13.0
+		if not global_position.is_equal_approx(previous_position):
+			fuel_placement_changed.emit()
 		return
 	# Stop following a vanished support and re-enable gravity. No arbitrary
 	# impulse from a teleporting platform, which could cause another tunnel.
 	flight_velocity = Vector2(_rest_slide_speed, 0.0)
 	_reset_resting()
 	flying = true
+	fuel_placement_changed.emit()
 
 
 func _side_hit(at: Vector2, displacement: float, y_shift: float) -> Dictionary:
@@ -201,6 +249,27 @@ func _vertical_hit(at: Vector2, displacement: float, downward: bool) -> Dictiona
 	return closest
 
 
+## Design: the *visible item's pixel area* divided by 10,000 HP.
+## Eva Health only stores integer HP. Keep exact sub-HP fractions until
+## enough independent, valid throw hits accumulate for one whole HP;
+## never round every tiny item up to an invented 1-HP minimum.
+## Subclasses may supply actual supplied Art dimensions without replacing
+## Austin's original swept-hit physics or the original item damage rule.
+func _throw_pixel_area() -> float:
+	return maxf(0.0, hit_size.x) * maxf(0.0, hit_size.y)
+
+
+func _apply_throw_damage_to_player(target: GameplayPlayer) -> void:
+	var hp := target.health_component
+	if hp == null or not hp.is_alive() or hp.is_invulnerable():
+		return
+	var total := float(hp.get_meta("design_throw_fraction", 0.0))
+	total += _throw_pixel_area() / 10000.0
+	var whole := floori(total + 0.000001)
+	if whole == 0 or hp.take_damage(whole):
+		hp.set_meta("design_throw_fraction", maxf(0.0, total - float(whole)))
+
+
 func _step_flight(delta: float) -> void:
 	# A single horizontal ray misses a wall when a fast diagonal book starts
 	# above it, and a book shot at a roof used to pass straight through.
@@ -216,7 +285,7 @@ func _step_flight(delta: float) -> void:
 		var candidate := at + part
 		for other: GameplayPlayer in [get_tree().get_first_node_in_group("player_1") as GameplayPlayer, get_tree().get_first_node_in_group("player_2") as GameplayPlayer]:
 			if other != null and other.player_index != thrower_index and not _hit_players.has(other.player_index) and candidate.distance_to(other.global_position + Vector2(0, -8)) < 22.0:
-				other.take_damage(hit_size.x * hit_size.y / 10000.0)
+				_apply_throw_damage_to_player(other)
 				_hit_players.append(other.player_index)
 				if has_tag("fragile"):
 					_break_from_throw()
@@ -309,6 +378,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if ash_visual_transferred:
+		return
 	var half := width * 0.5
 	draw_ellipse_shadow(half)
 	if burned_to_ash:

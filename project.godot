@@ -13,10 +13,14 @@ config_version=5
 config/name="Property Damage"
 config/description="Local two-player 2D fighting game in a live materials-simulation arena."
 <<<<<<< HEAD
+<<<<<<< HEAD
 run/main_scene="res://gameplay/presentation/main_menu.tscn"
 =======
 run/main_scene="res://gameplay/MapSelection/map_select.tscn"
 >>>>>>> suwen/full-game-integration-20261114
+=======
+run/main_scene="res://gameplay/integration/two_map_playtest/two_map_playtest.tscn"
+>>>>>>> main
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://gameplay/presentation/assets/app_icon.png"
 
