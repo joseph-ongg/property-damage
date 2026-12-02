@@ -76,6 +76,13 @@ func can_pick_up(player: GameplayPlayer) -> bool:
 	return super.can_pick_up(player)
 
 
+func fire_ignition_blocked() -> bool:
+	if kind != Kind.FOOD or removed_from_fridge:
+		return false
+	var fridge: GameplayAppliance = get_node("../../Appliances/FridgeDevice") as GameplayAppliance
+	return not fridge.switched_on
+
+
 func pick_up(player: GameplayPlayer) -> bool:
 	if not super.pick_up(player):
 		return false

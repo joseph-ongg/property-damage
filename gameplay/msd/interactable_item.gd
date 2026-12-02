@@ -66,12 +66,16 @@ func take_damage(amount: float, source_player: int = -1) -> bool:
 
 
 func ignite() -> void:
-	if destroyed_item or burning or not has_tag("flammable"):
+	if destroyed_item or burning or not has_tag("flammable") or fire_ignition_blocked():
 		return
 	burning = true
 	_burn_age = 0.0
 	_burn_damage_age = 0.0
 	queue_redraw()
+
+
+func fire_ignition_blocked() -> bool:
+	return false
 
 
 func _process(delta: float) -> void:
@@ -92,9 +96,10 @@ func _process(delta: float) -> void:
 						break
 				if touching_fire:
 					break
-	if touching_fire and not _fire_contact_latched:
+	var ignition_blocked := fire_ignition_blocked()
+	if touching_fire and not _fire_contact_latched and not ignition_blocked:
 		ignite()
-	_fire_contact_latched = touching_fire
+	_fire_contact_latched = touching_fire and not ignition_blocked
 	if not burning:
 		return
 	_burn_age += delta
