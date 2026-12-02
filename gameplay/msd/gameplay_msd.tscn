@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 [gd_scene load_steps=29 format=3]
+=======
+[gd_scene format=3 uid="uid://beb1ta054kf3u"]
+>>>>>>> suwen/game-ready
 
 [ext_resource type="PackedScene" path="res://gameplay/prefabs/gameplay_player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://gameplay/msd/msd_controller.gd" id="2_game"]
@@ -18,12 +22,24 @@
 [ext_resource type="Script" path="res://gameplay/msd/room_depth_layer.gd" id="14_depth_layer"]
 [ext_resource type="Script" path="res://gameplay/msd/room_lighting_fx.gd" id="15_fx"]
 [ext_resource type="PackedScene" path="res://gameplay/props/fan/fan_device.tscn" id="16_fan"]
+<<<<<<< HEAD
 [ext_resource type="Script" path="res://gameplay/msd/world_item.gd" id="22_world_item"]
 [ext_resource type="Script" path="res://sim/ash_overlay.gd" id="23_ash"]
 [ext_resource type="PackedScene" path="res://gameplay/platforms/one_way_ledge.tscn" id="18_ledge"]
 [ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_oak.png" id="19_oak"]
 [ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_teal.png" id="20_teal"]
 [ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_walnut.png" id="21_walnut"]
+=======
+[ext_resource type="Script" uid="uid://cpa76vkoirnhe" path="res://gameplay/integration/furniture_fire_layer.gd" id="17_furniture_fire"]
+[ext_resource type="Script" path="res://gameplay/msd/world_item.gd" id="18_world_item"]
+[ext_resource type="Script" path="res://gameplay/match/match_manager.gd" id="26_match"]
+[ext_resource type="PackedScene" path="res://gameplay/platforms/one_way_ledge.tscn" id="22_ledge"]
+[ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_oak.png" id="23_oak"]
+[ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_teal.png" id="24_teal"]
+[ext_resource type="Texture2D" path="res://gameplay/platforms/sprites/wall_bookshelf_walnut.png" id="25_walnut"]
+
+[ext_resource type="Script" path="res://gameplay/presentation/impact_juice.gd" id="30_juice"]
+>>>>>>> suwen/game-ready
 
 [sub_resource type="RectangleShape2D" id="shape_floor"]
 size = Vector2(960, 40)
@@ -72,8 +88,13 @@ z_index = 1
 texture_filter = 1
 script = ExtResource("15_fx")
 
+<<<<<<< HEAD
 [node name="RoomForeground" type="Node2D" parent="."]
 z_index = 11
+=======
+[node name="RoomForeground" type="Node2D" parent="." unique_id=509425243]
+z_index = 21
+>>>>>>> suwen/game-ready
 texture_filter = 1
 script = ExtResource("14_depth_layer")
 foreground = true
@@ -147,64 +168,74 @@ collision_mask = 0
 shape = SubResource("shape_fridge")
 one_way_collision = true
 
+<<<<<<< HEAD
 [node name="WindowSill" parent="." instance=ExtResource("18_ledge")]
+=======
+[node name="WindowSill" parent="." instance=ExtResource("22_ledge")]
+>>>>>>> suwen/game-ready
 position = Vector2(152, 207)
 platform_id = &"windowsill"
 span_cells = 9
 material_tag = &"stone"
 visible_surface = false
 
-[node name="ACUpperRim" parent="." instance=ExtResource("18_ledge")]
+[node name="ACUpperRim" parent="." instance=ExtResource("22_ledge")]
 position = Vector2(648, 323)
 platform_id = &"acupperrim"
 span_cells = 7
 material_tag = &"metal"
 visible_surface = false
 
-[node name="BedTop" parent="." instance=ExtResource("18_ledge")]
+[node name="BedTop" parent="." instance=ExtResource("22_ledge")]
 position = Vector2(72, 393)
 platform_id = &"bedtop"
 span_cells = 8
 material_tag = &"fabric"
 visible_surface = false
 
-[node name="GalleryFrameTop" parent="." instance=ExtResource("18_ledge")]
+[node name="GalleryFrameTop" parent="." instance=ExtResource("22_ledge")]
 position = Vector2(480, 92)
 platform_id = &"galleryframetop"
 span_cells = 10
 material_tag = &"wood"
 visible_surface = false
 
-[node name="SmallFrameTop" parent="." instance=ExtResource("18_ledge")]
+[node name="SmallFrameTop" parent="." instance=ExtResource("22_ledge")]
 position = Vector2(746, 135)
 platform_id = &"smallframetop"
 span_cells = 5
 material_tag = &"wood"
 visible_surface = false
 
-[node name="WallShelfLeft" parent="." instance=ExtResource("18_ledge")]
+[node name="WallShelfLeft" parent="." instance=ExtResource("22_ledge")]
 position = Vector2(382, 280)
 platform_id = &"wallshelfleft"
 span_cells = 6
 material_tag = &"wood"
-sprite_texture = ExtResource("19_oak")
+sprite_texture = ExtResource("23_oak")
 
-[node name="WallShelfCenter" parent="." instance=ExtResource("18_ledge")]
+[node name="WallShelfCenter" parent="." instance=ExtResource("22_ledge")]
 position = Vector2(540, 270)
 platform_id = &"wallshelfcenter"
 span_cells = 7
 material_tag = &"wood"
-sprite_texture = ExtResource("20_teal")
+sprite_texture = ExtResource("24_teal")
 
-[node name="WallShelfRight" parent="." instance=ExtResource("18_ledge")]
+[node name="WallShelfRight" parent="." instance=ExtResource("22_ledge")]
 position = Vector2(846, 287)
 platform_id = &"wallshelfright"
 span_cells = 6
 material_tag = &"wood"
-sprite_texture = ExtResource("21_walnut")
+sprite_texture = ExtResource("25_walnut")
 
+<<<<<<< HEAD
 [node name="Player1" parent="." instance=ExtResource("1_player")]
 z_index = 10
+=======
+[node name="Player1" parent="." unique_id=883751033 instance=ExtResource("1_player")]
+use_menu_character_selection = true
+z_index = 20
+>>>>>>> suwen/game-ready
 position = Vector2(80, 459)
 player_index = 1
 tint = Color(0.35, 0.72, 1, 1)
@@ -213,8 +244,14 @@ dash_enabled = false
 enhanced_jumping = true
 platform_drop_enabled = true
 
+<<<<<<< HEAD
 [node name="Player2" parent="." instance=ExtResource("1_player")]
 z_index = 10
+=======
+[node name="Player2" parent="." unique_id=2086590149 instance=ExtResource("1_player")]
+use_menu_character_selection = true
+z_index = 20
+>>>>>>> suwen/game-ready
 position = Vector2(884, 459)
 player_index = 2
 tint = Color(0.99, 0.33, 0.36, 1)
@@ -324,6 +361,7 @@ position = Vector2(413, 389)
 position = Vector2(648, 469)
 script = ExtResource("8_appliance")
 device = 2
+simulation_id = "living_room_ac_01"
 
 [node name="ComputerDevice" type="Node2D" parent="Appliances"]
 position = Vector2(552, 404)
@@ -590,6 +628,15 @@ offset_top = 341.0
 offset_right = 679.0
 offset_bottom = 357.0
 horizontal_alignment = 1
+<<<<<<< HEAD
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.7, 0.78, 0.83, 1)
 text = "LOCAL CO-OP  /  GAMEPLAY PLAYTEST"
+=======
+
+[node name="MatchManager" type="CanvasLayer" parent="."]
+script = ExtResource("26_match")
+
+[node name="ImpactJuice" type="Node2D" parent="."]
+script = ExtResource("30_juice")
+>>>>>>> suwen/game-ready

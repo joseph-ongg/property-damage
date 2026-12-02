@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "source"
 OUTPUT = HERE / "exported"
 SOURCES = {
+<<<<<<< HEAD
     'Ninja_side.piskel': 'ninja_side',
     'Ninja_walk.piskel': 'ninja_walk',
     'Wolf walk.piskel': 'wolf_walk',
@@ -31,6 +32,22 @@ SOURCES = {
     'Wolf walking on fire.piskel': 'wolf_fire',
     'Tree.piskel': 'garden_tree_new',
     'Hose.piskel': 'garden_hose_full',
+=======
+    "Living room map.piskel": "living_room_map",
+    "Wolf damage sprite.piskel": "wolf_damage",
+    "Wolf walk.piskel": "wolf_walk",
+    "Ninja_side.piskel": "ninja_side",
+    "Ninja_walk.piskel": "ninja_walk",
+    "Ninja_front.piskel": "ninja_front",
+    "garden.piskel": "garden",
+    "Bird drop animation.piskel": "bird_drop",
+    "fire.piskel": "fire",
+    "Regular MC.piskel": "mage_idle",
+    "Hit MC.piskel": "mage_hit",
+    "Dead sprite.piskel": "mage_death",
+    "burning.piskel": "mage_burning",
+    "Damage MC.piskel": "mage_damage",
+>>>>>>> suwen/game-ready
 }
 
 
@@ -82,6 +99,7 @@ def export() -> list[dict]:
             dest = OUTPUT / (f"{stem}.png" if stem in {"living_room_map", "garden"} else f"{stem}_{i}.png")
             frame.save(dest, optimize=True)
             outputs.append(dest.name)
+<<<<<<< HEAD
         # "Hose.piskel" is one composite *fence + hose*. Never render the
         # permanent fence portion over eight breakable 4HP fence segments.
         # These pixel-exact regions are cropped from Art's original PNG:
@@ -97,6 +115,9 @@ def export() -> list[dict]:
                 derived_regions[output_name] = list(xyxy)
         manifest.append({
             "derived_regions": derived_regions,
+=======
+        manifest.append({
+>>>>>>> suwen/game-ready
             "original_name": source_name,
             "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
             "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),

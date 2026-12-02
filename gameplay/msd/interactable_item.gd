@@ -2,6 +2,8 @@
 class_name GameplayInteractableItem
 extends Node2D
 
+const RULES: GameplayTuning = preload("res://gameplay/tuning/gameplay_balance.tres")
+
 const BURNING_SPRITE: Texture2D = preload("res://gameplay/msd/art/item_burning.svg")
 const ASHES_SPRITE: Texture2D = preload("res://gameplay/msd/art/item_ashes.svg")
 
@@ -28,6 +30,8 @@ var _fire_damage_call: bool = false
 
 
 func _ready() -> void:
+	burn_damage_interval = RULES.item_fire_damage_interval
+	burn_duration = RULES.item_fire_duration
 	hp = max_hp
 	if not tags.has("flammable"):
 		tags.append("flammable")
@@ -74,10 +78,23 @@ func ignite() -> void:
 	queue_redraw()
 
 
+## Find the bridge owned by this item's arena. The global group lookup is
+## unsafe when a preview, test or scene transition has both Garden and Living
+## Room alive simultaneously; one item's fire must never migrate to another.
+func room_fire_bridge() -> GameplayFireBridge:
+	var ancestor: Node = get_parent()
+	while ancestor != null:
+		var bridge := ancestor.get_node_or_null("FireBridge") as GameplayFireBridge
+		if bridge != null:
+			return bridge
+		ancestor = ancestor.get_parent()
+	return null
+
+
 func _process(delta: float) -> void:
 	if destroyed_item or not has_tag("flammable"):
 		return
-	var bridge: GameplayFireBridge = get_tree().get_first_node_in_group("room_fire_bridge") as GameplayFireBridge
+	var bridge: GameplayFireBridge = room_fire_bridge()
 	var touching_fire := false
 	if bridge != null:
 		var area := hit_rect()

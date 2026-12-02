@@ -20,6 +20,7 @@ const P2_RUN: Array[Texture2D] = [
 	preload("res://gameplay/art/mage_2_run_1.png"),
 ]
 
+<<<<<<< HEAD
 # Actual Art Team Piskel frames; no generated or substitute poses.
 # Inspector and Angela's future character selector can call set_character_kind.
 const NINJA_VISUALS: GameplayCharacterVisualSet = preload(
@@ -28,6 +29,20 @@ const WEREWOLF_VISUALS: GameplayCharacterVisualSet = preload(
 	"res://gameplay/characters/werewolf_visuals.tres")
 const CHARACTER_HP := {"mage": 120, "ninja": 100, "werewolf": 160}
 const CHARACTER_MOVE := {"mage": 1.0, "ninja": 1.2, "werewolf": 0.85}
+=======
+# Ninja and Werewolf use layered 32px art and independent animation resources.
+# Art Team assets can be substituted without editing the player controller.
+const NINJA_VISUALS: GameplayCharacterVisualSet = preload("res://gameplay/characters/ninja_visuals.tres")
+const WEREWOLF_VISUALS: GameplayCharacterVisualSet = preload("res://gameplay/characters/werewolf_visuals.tres")
+const CHARACTER_TYPES: Array[String] = ["mage", "ninja", "werewolf"]
+const Selection = preload("res://gameplay/characters/character_selection_state.gd")
+const RULES: GameplayTuning = preload("res://gameplay/tuning/gameplay_balance.tres")
+const CHARACTER_DESIGN: Dictionary = {
+	"mage": {"move_scale": 1.0, "jump_scale": 1.0, "design_hp": 120, "projectile": "fireball"},
+	"ninja": {"move_scale": 1.2, "jump_scale": 1.12, "design_hp": 100, "projectile": "shuriken"},
+	"werewolf": {"move_scale": 0.85, "jump_scale": 1.0, "design_hp": 160, "projectile": "TBD"},
+}
+>>>>>>> suwen/game-ready
 
 signal sparked(player_index: int, target: Vector2, accepted: bool)
 signal interact_pressed(player_index: int, player: GameplayPlayer)
@@ -39,11 +54,21 @@ signal magic_attacked(player_index: int, player: GameplayPlayer)
 # Art can replace either mage via the Inspector without editing Gameplay code.
 # Leaving this unset keeps the original local P1/P2 prototype sprites.
 @export var sprite_override: Texture2D
+<<<<<<< HEAD
 @export_enum("mage", "ninja", "werewolf") var character_kind: String = "mage"
 @export var character_art_override: GameplayCharacterVisualSet
 ## Design explicitly requires a higher Ninja jump but gives no numerical
 ## multiplier. 1.10 is a playtest placeholder, NOT Design-approved; editable.
 @export_range(1.01, 1.5, 0.01) var ninja_jump_multiplier: float = 1.10
+=======
+# Character-select handoff: call set_character_kind("ninja") or
+# set_character_kind("werewolf"). P1/P2 controls do not change.
+@export_enum("mage", "ninja", "werewolf") var character_kind: String = "mage"
+@export var character_art_override: GameplayCharacterVisualSet
+# Enabled only on the team arena's two player instances. Independent demos
+# and direct prefab instantiation keep the Inspector-selected kind.
+@export var use_menu_character_selection: bool = false
+>>>>>>> suwen/game-ready
 @export_node_path("Node") var fire_bridge_path: NodePath
 @export var reset_height: float = 580.0
 @export var dash_enabled: bool = true  # Optional extra; off in the team MSD demo.
@@ -61,7 +86,12 @@ signal magic_attacked(player_index: int, player: GameplayPlayer)
 @onready var landing_fx: Node2D = $LandingFX
 @onready var hazard: GameplayFireHazard = $FireHazard
 @onready var fall_damage: GameplayFallDamage = $FallDamage
+<<<<<<< HEAD
 @onready var health_component: Health = $Health
+=======
+@onready var health: Health = $Health
+@onready var health_label: Label = $HealthLabel
+>>>>>>> suwen/game-ready
 
 var _base_motor_speed: float = 0.0
 var _base_motor_jump_speed: float = 0.0
@@ -78,11 +108,23 @@ var _spark_art_pose_elapsed: float = 0.0
 var _hurt_pose_elapsed: float = 0.0
 var _dash_was_active: bool = false
 var _magic_cooldown: float = 0.0
+<<<<<<< HEAD
 var _attack_buffer_left: float = 0.0
 var max_health: float = 100.0
 var health: float = 100.0
+=======
+var _hurt_pose_remaining: float = 0.0
+var _original_motor_speed: float = 0.0
+var _original_jump_speed: float = 0.0
+# Austin's item-destruction damage progression; Health remains Eva's single HP source.
+>>>>>>> suwen/game-ready
 var attack_damage: float = 10.0
 var destroyed_objects: int = 0
+var knocked_out: bool = false
+var in_cover: bool = false
+# Only the polished menu-driven match uses a pre-round input lock; direct
+# prefab / headless Gameplay tests keep their existing independent controls.
+var input_locked: bool = false
 
 
 func _enter_tree() -> void:
@@ -103,6 +145,7 @@ func _ready() -> void:
 	_bridge = get_node_or_null(fire_bridge_path) as GameplayFireBridge
 	if player_index == 2:
 		facing = -1
+<<<<<<< HEAD
 	_base_motor_speed = motor.speed
 	_base_motor_jump_speed = motor.jump_speed
 	health_component.damaged.connect(_on_character_hurt)
@@ -116,6 +159,27 @@ func _ready() -> void:
 	fall_damage.reset(self)
 	set_character_kind(character_kind)
 	_sync_sprite_facing()
+=======
+	_original_motor_speed = motor.speed
+	_original_jump_speed = motor.jump_speed
+	# Eva owns Health.take_damage()/heal()/invulnerability; Gameplay only
+	# chooses starting/max HP and listens to its existing signals.
+	health.changed.connect(_on_health_changed)
+	health.damaged.connect(_on_health_damaged)
+	health.died.connect(_on_health_died)
+	hazard.enabled = true
+	hazard.damage_interval = RULES.fire_tick_seconds
+	hazard.touched_fire.connect(_on_fire_contact)
+	fall_damage.safe_distance = RULES.fall_safe_distance
+	fall_damage.damage_per_pixel = RULES.fall_damage_per_pixel
+	fall_damage.hard_landing.connect(_on_hard_landing)
+	fall_damage.reset(self)
+	attack_damage = RULES.base_attack_damage
+	if use_menu_character_selection and Selection.has_selection:
+		character_kind = Selection.for_player(player_index)
+	set_character_kind(character_kind)
+	sprite.flip_h = facing < 0
+>>>>>>> suwen/game-ready
 	_apply_art_size()
 	$NameTag.text = "P%d" % player_index
 	$NameTag.add_theme_color_override("font_color", tint)
@@ -185,6 +249,9 @@ func _character_visuals() -> GameplayCharacterVisualSet:
 
 
 func _physics_process(delta: float) -> void:
+	if input_locked:
+		velocity = Vector2.ZERO
+		return
 	var prefix := "p%d_" % player_index
 	# 输入名以 p1_/p2_ 区分，两名玩家互不抢按键。
 	# Prefix each action with p1_ or p2_ so the controls stay independent.
@@ -214,7 +281,11 @@ func _physics_process(delta: float) -> void:
 	var forced_x := float(dash.direction) * dash.dash_speed if dash.active() else INF
 	var was_grounded := is_on_floor()
 	motor.step(self, delta, horizontal, jump, forced_x, Input.is_action_just_released(prefix + "jump"), platform_drop.is_dropping())
+<<<<<<< HEAD
 	fall_damage.tick(self)  # Eva: must observe landing after move_and_slide().
+=======
+	fall_damage.tick(self)
+>>>>>>> suwen/game-ready
 	platform_drop.tick(self, delta)  # 离开单向平台后立即恢复原碰撞。 / Restore normal collision after dropping through a one-way platform.
 	if not was_grounded and is_on_floor():
 		landing_fx.trigger()
@@ -226,10 +297,14 @@ func _physics_process(delta: float) -> void:
 	dash.tick(delta)
 	_animation_clock += delta
 	_action_pose_remaining = maxf(0.0, _action_pose_remaining - delta)
+<<<<<<< HEAD
 	_spark_art_pose_remaining = maxf(0.0, _spark_art_pose_remaining - delta)
 	_spark_art_pose_elapsed += delta
 	_hurt_pose_seconds = maxf(0.0, _hurt_pose_seconds - delta)
 	_hurt_pose_elapsed += delta
+=======
+	_hurt_pose_remaining = maxf(0.0, _hurt_pose_remaining - delta)
+>>>>>>> suwen/game-ready
 	var moving := absf(velocity.x) > 18.0
 	if dash.active() or _dash_was_active:
 		queue_redraw()
@@ -252,6 +327,7 @@ func _physics_process(delta: float) -> void:
 		carry_pressed.emit(player_index, self)
 	if Input.is_action_just_pressed(prefix + "spark") and spark.is_ready():
 		_action_pose_remaining = 0.26
+<<<<<<< HEAD
 		var accepted := spark.cast_spark(global_position, facing, _bridge, tint)
 		if character_kind == "ninja":
 			# The source animation accompanies the real Spark cast even if
@@ -260,11 +336,21 @@ func _physics_process(delta: float) -> void:
 			_spark_art_pose_remaining = 0.34
 			_spark_art_pose_elapsed = 0.0
 		sparked.emit(player_index, global_position + Vector2(facing * spark.reach, 0), accepted)
+=======
+		# Eva's aim marker is the source of truth for both the visual reticle
+		# and actual Simulation ignition; ranged Magic remains a separate action.
+		var target: Vector2 = $SparkAim.target_world_position()
+		var accepted := spark.cast_spark(global_position, facing, _bridge, tint, target)
+		sparked.emit(player_index, target, accepted)
+>>>>>>> suwen/game-ready
 	# Process the input events first so the alternate Art Team action pose is
 	# visible on the exact same physics tick as the Spark/interaction/magic.
 	_update_character_sprite(moving)
 	hazard.tick(delta, _bridge, self)
+<<<<<<< HEAD
 	# Eva FireHazard already handles player fire damage; never double-count it.
+=======
+>>>>>>> suwen/game-ready
 	if global_position.y > reset_height:
 		global_position = _spawn
 		velocity = Vector2.ZERO
@@ -276,6 +362,7 @@ func _physics_process(delta: float) -> void:
 		_attack_buffer_left = 0.0
 
 
+<<<<<<< HEAD
 # Austin item compatibility: Eva Health remains the authoritative HP store.
 # KO is handled by the round controller, never by an automatic respawn here.
 func take_damage(amount: float, _auto_respawn: bool = true) -> void:
@@ -284,16 +371,91 @@ func take_damage(amount: float, _auto_respawn: bool = true) -> void:
 
 func heal(amount: float) -> void:
 	health_component.heal(ceili(amount))
+=======
+func _visual_profile() -> GameplayCharacterVisualSet:
+	if character_art_override != null:
+		return character_art_override
+	match character_kind:
+		"ninja":
+			return NINJA_VISUALS
+		"werewolf":
+			return WEREWOLF_VISUALS
+	return null
+
+
+# Called by character selection or the Inspector. No changes to input,
+# collision layers, the Health component, or damage attribution.
+func set_character_kind(kind: String) -> bool:
+	if not CHARACTER_TYPES.has(kind):
+		return false
+	character_kind = kind
+	if is_node_ready():
+		var spec: Dictionary = CHARACTER_DESIGN[kind]
+		motor.speed = _original_motor_speed * float(spec["move_scale"])
+		motor.jump_speed = _original_jump_speed * float(spec["jump_scale"])
+		# A character-choice transition starts that character at full HP.
+		# Damage/healing rules and invulnerability remain in Eva's Health.
+		health.max_hp = int(spec["design_hp"])
+		health.reset()
+		_update_character_sprite(absf(velocity.x) > 18.0)
+	return true
+
+
+func _on_health_changed(current_hp: int, maximum_hp: int) -> void:
+	# A numeric indicator avoids drawing 160 hearts when a Werewolf is used.
+	health_label.text = "HP %d/%d" % [current_hp, maximum_hp]
+
+
+func _on_health_damaged(_amount: int) -> void:
+	show_hurt_pose()
+
+
+func _on_health_died() -> void:
+	# Immediately change the defeated fighter's visual state before
+	# MatchManager freezes physics. No second HP or AnimationTree is created.
+	knocked_out = true
+	_hurt_pose_remaining = 999.0
+	_action_pose_remaining = 0.0
+	sprite.modulate = Color(0.86, 0.76, 0.93, 0.80)
+	sprite.rotation = 0.72 * float(facing)
+	$NameTag.text = "KO"
+	_update_character_sprite(false)
+
+
+## Item and combat adapters: don't create a second HP store.
+func take_damage(amount: float, _auto_respawn: bool = true) -> bool:
+	return health.take_damage(maxi(1, roundi(amount)))
+
+
+func heal(amount: float) -> void:
+	health.heal(roundi(amount))
+
+
+func _on_fire_contact() -> void:
+	take_damage(RULES.fire_damage_per_tick)
+
+
+func _on_hard_landing(amount: int) -> void:
+	take_damage(float(amount))
+>>>>>>> suwen/game-ready
 
 
 func reward_destruction() -> void:
 	destroyed_objects += 1
-	attack_damage = 10.0 * (1.0 + 0.05 * destroyed_objects)
+	attack_damage = RULES.base_attack_damage * (1.0 + RULES.bonus_per_destroyed_item * float(destroyed_objects))
 
 
 func respawn(reset_health: bool = true) -> void:
+	knocked_out = false
+	in_cover = false
+	_hurt_pose_remaining = 0.0
+	_action_pose_remaining = 0.0
+	sprite.rotation = 0.0
+	sprite.modulate = Color.WHITE
+	$NameTag.text = "P%d" % player_index
 	global_position = _spawn
 	velocity = Vector2.ZERO
+<<<<<<< HEAD
 	if reset_health:
 		health_component.reset()
 	_sync_austin_health_compat(health_component.hp, health_component.max_hp)
@@ -308,6 +470,25 @@ func _update_health_label() -> void:
 	# Never override the NameTag: the KO round controller owns that visual,
 	# and resets it to P1/P2 on restart (Eva's Health remains authoritative).
 	queue_redraw()
+=======
+	motor.reset()
+	dash.reset()
+	platform_drop.reset(self)
+	if reset_health:
+		health.reset()
+	_update_character_sprite(false)
+
+
+func character_design_info() -> Dictionary:
+	# Informational Design values; Eva's Health component owns actual HP.
+	return CHARACTER_DESIGN.get(character_kind, CHARACTER_DESIGN["mage"]).duplicate()
+
+
+func show_hurt_pose(duration: float = 0.24) -> void:
+	# A Health adapter can request this without owning the sprite node.
+	_hurt_pose_remaining = maxf(_hurt_pose_remaining, duration)
+	_update_character_sprite(absf(velocity.x) > 18.0)
+>>>>>>> suwen/game-ready
 
 
 ## Art source direction is NOT the same for all characters:
@@ -323,10 +504,9 @@ func _sync_sprite_facing() -> void:
 
 
 func _update_character_sprite(moving: bool) -> void:
-	# An Inspector override always takes priority over the PPT-derived frames.
-	# When standing use the Character design static; when walking animate the
-	# two original GIF frames at the deck's 80ms cadence.
+	# The Inspector's one-frame override remains highest priority.
 	var target_texture: Texture2D = sprite_override
+<<<<<<< HEAD
 	if target_texture == null and _character_visuals() != null:
 		var pose := "run" if moving else "idle"
 		var pose_clock := _animation_clock
@@ -342,8 +522,25 @@ func _update_character_sprite(moving: bool) -> void:
 			# reaction to existing Eva/Simulation fire. No new fire damage.
 			pose = "burn"
 		target_texture = _character_visuals().texture_for(pose, pose_clock)
+=======
+	var visuals := _visual_profile()
+	if target_texture == null and visuals != null:
+		var pose := "idle"
+		if knocked_out:
+			pose = "hurt"
+		elif _hurt_pose_remaining > 0.0:
+			pose = "hurt"
+		elif _action_pose_remaining > 0.0:
+			pose = "action"
+		elif not is_on_floor() and absf(velocity.y) > 40.0:
+			pose = "jump"
+		elif moving:
+			pose = "run"
+		target_texture = visuals.texture_for(pose, _animation_clock)
+>>>>>>> suwen/game-ready
 	if target_texture == null:
-		if _action_pose_remaining > 0.0:
+		# Preserve the original two PPT-derived mage art paths unchanged.
+		if _action_pose_remaining > 0.0 or knocked_out:
 			target_texture = MAGE1_ACTION if player_index == 1 else MAGE2_ACTION
 		elif moving:
 			var run_frames: Array[Texture2D] = P1_RUN if player_index == 1 else P2_RUN
@@ -353,12 +550,18 @@ func _update_character_sprite(moving: bool) -> void:
 	if sprite.texture != target_texture:
 		sprite.texture = target_texture
 		_apply_art_size()
+<<<<<<< HEAD
 	# Art Team idle/run/hurt sprites must flip consistently with facing,
 	# including the frames loaded while already moving in a new direction.
 	_sync_sprite_facing()
 	# The Art Team's original PNG has asymmetric transparent margins. Center
 	# the visible robe while facing either direction; do not crop source art.
 	sprite.position.x = float(facing) * 4.0 if sprite_override == null and character_kind == "mage" else 0.0
+=======
+	# The original mage has uneven transparent margins. The new 32x32
+	# frames are already registered to a common center.
+	sprite.position.x = float(facing) * 4.0 if visuals == null and sprite_override == null else 0.0
+>>>>>>> suwen/game-ready
 	sprite.position.y = -10.0
 
 
@@ -392,8 +595,6 @@ func _apply_art_size() -> void:
 func _draw() -> void:
 	# Procedural contact shadow under the interchangeable pixel-art mage.
 	draw_circle(Vector2(0, 18), 12.0, Color(0.04, 0.04, 0.08, 0.38))
-	draw_rect(Rect2(-16, -69, 32, 4), Color("25313b"))
-	draw_rect(Rect2(-15, -68, 30.0 * health / max_health, 2), tint)
 	if dash.active():
 		var trail_color := Color(tint.r, tint.g, tint.b, 0.38)
 		for distance: float in [19.0, 29.0, 39.0]:

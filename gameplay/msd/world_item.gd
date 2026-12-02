@@ -128,7 +128,7 @@ func _trap_player(player: GameplayPlayer) -> void:
 	player.set_physics_process(false)
 	get_tree().create_timer(2.0).timeout.connect(func() -> void:
 		if is_instance_valid(player):
-			player.respawn(player.health <= 0.0)
+			player.respawn(player.health.hp <= 0.0)
 			player.set_physics_process(true)
 		_trash_cooldowns.erase(player.player_index), CONNECT_ONE_SHOT)
 
