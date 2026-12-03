@@ -9,6 +9,7 @@ signal fuel_placement_changed
 
 @export_range(14.0, 70.0, 1.0) var spark_radius: float = 32.0
 @export var width: float = 31.0
+@export var support_half_height: float = 13.0
 @export var pickup_radius: float = 56.0
 @export var throw_speed: float = 340.0
 @export var throw_lift: float = -230.0
@@ -16,7 +17,7 @@ signal fuel_placement_changed
 
 var thrower_index: int = -1
 var _hit_players: Array[int] = []
-var damage_divisor = 80.0
+var damage_divisor = 100.0
 
 var carried_by: GameplayPlayer = null
 var flying: bool = false
@@ -141,12 +142,11 @@ func _settle(support: CollisionObject2D, momentum: float) -> void:
 
 
 func _bottom_support() -> Dictionary:
-	# The painted stack has a 13px bottom offset; sample several points so
-	# partial contact at a tabletop edge is valid while remaining on it.
+	# Sample several points so partial contact at a tabletop edge is valid.
 	var half_width: float = minf(width * 0.45, 14.0)
 	var nearest: Dictionary = {}
 	for offset in [-half_width * 0.55, 0.0, half_width * 0.55]:
-		var foot := global_position + Vector2(offset, 13)
+		var foot := global_position + Vector2(offset, support_half_height)
 		var hit := _world_ray(foot + Vector2.UP * 10.0, foot + Vector2.DOWN * 10.0, false)
 		if not hit.is_empty() and hit.normal.y < -0.5:
 			if nearest.is_empty() or hit.position.y < nearest.position.y:
@@ -189,7 +189,7 @@ func _step_resting(delta: float) -> void:
 				# The ceiling takes priority over a rising lift. Stop following
 				# the support immediately: snapping back to its top after this
 				# would drag the book *through* the roof next physics frame.
-				global_position.y = roof.position.y + 13.5
+				global_position.y = roof.position.y + support_half_height + 0.5
 				flight_velocity = Vector2.ZERO
 				_reset_resting()
 				flying = true
@@ -203,7 +203,7 @@ func _step_resting(delta: float) -> void:
 	if not contact.is_empty():
 		_support = contact.collider as CollisionObject2D
 		_support_last_position = _support.global_position if is_instance_valid(_support) else Vector2.ZERO
-		global_position.y = contact.position.y - 13.0
+		global_position.y = contact.position.y - support_half_height
 		if not global_position.is_equal_approx(previous_position):
 			fuel_placement_changed.emit()
 		return
@@ -237,7 +237,7 @@ func _vertical_hit(at: Vector2, displacement: float, downward: bool) -> Dictiona
 	if absf(displacement) < 0.0001:
 		return {}
 	var half_width := minf(width * 0.45, 14.0)
-	var edge_y := 13.0 if downward else -13.0
+	var edge_y := support_half_height if downward else -support_half_height
 	var closest: Dictionary = {}
 	for dx in [-half_width * 0.55, 0.0, half_width * 0.55]:
 		var origin := at + Vector2(dx, edge_y)
@@ -358,27 +358,28 @@ func _step_flight(delta: float) -> void:
 		var landed := not vertical.is_empty() and part.y >= 0.0
 		if not vertical.is_empty():
 			if landed:
-				candidate.y = vertical.position.y - 13.0
+				candidate.y = vertical.position.y - support_half_height
 			else:
-				candidate.y = vertical.position.y + 13.5
+				candidate.y = vertical.position.y + support_half_height + 0.5
 				flight_velocity.y = 0.0
 				part.y = 0.0
 		if _hit_character(at, candidate):
 			return
+		global_position = candidate
 		if has_tag("fragile") and (landed or not lateral.is_empty()):
 			_break_from_throw()
 			return
-		global_position = candidate
 		if landed:
 			_settle(vertical.collider as CollisionObject2D, flight_velocity.x)
 			break
 		# Retain the demo-specific safe bottom bound. Other team's final arena
 		# may replace this clamp with its own actual floor collider.
-		if global_position.y >= 485.0:
+		var floor_limit := 498.0 - support_half_height
+		if global_position.y >= floor_limit:
+			global_position.y = floor_limit
 			if has_tag("fragile"):
 				_break_from_throw()
 				return
-			global_position.y = 485.0
 			_settle(null, flight_velocity.x)
 			break
 		if global_position.x < 24.0:

@@ -259,9 +259,10 @@ script = ExtResource("22_world_item")
 kind = 5
 
 [node name="Plant" type="Node2D" parent="WorldItems" unique_id=128399364]
-position = Vector2(69, 475)
+position = Vector2(190, 165)
 script = ExtResource("22_world_item")
 kind = 6
+support_half_height = 36.0
 
 [node name="Bookshelf" type="Node2D" parent="WorldItems" unique_id=1508363440]
 position = Vector2(238, 400)

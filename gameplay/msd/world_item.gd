@@ -4,13 +4,26 @@ extends GameplayBurnableProp
 
 enum Kind { CLOCK, PAINTING, MICROWAVE, OUTLET, TRASHCAN, PLUSHIE, PLANT, BOOKSHELF, FOOD, CABLE }
 
+const NUGGET: Texture2D = preload("res://gameplay/msd/art/nugget.png")
+const OUTLET: Texture2D = preload("res://gameplay/msd/art/outlet.png")
+const OUTLET_PLUGGED: Texture2D = preload("res://gameplay/msd/art/outlet_plugged.png")
+const TRASHCAN: Texture2D = preload("res://gameplay/msd/art/trashcan.png")
+const PLUSH: Texture2D = preload("res://gameplay/msd/art/plush.png")
+const PLANT: Texture2D = preload("res://gameplay/msd/art/plant.png")
+const BROKEN_PLANT: Texture2D = preload("res://gameplay/msd/art/broken_plant.png")
+const CABBAGE: Texture2D = preload("res://gameplay/msd/art/cabbage.png")
+const OUTLET_PLUG_TIP := Vector2(7, 12)
+
 @export var kind: Kind = Kind.CLOCK
 @export var food_heal: float = 20.0
 @export var use_kind_defaults: bool = true
 
 var opened: bool = false
 var powered: bool = false
-var plugged: bool = false
+var plugged: bool = false:
+	set(value):
+		plugged = value
+		queue_redraw()
 var contents: int = 3
 var cook_age: float = 0.0
 var warm: bool = false
@@ -179,10 +192,8 @@ func _break_from_throw() -> void:
 		queue_redraw()
 
 
-# The room's authored Clock, Painting, Microwave, shelves and appliances
-# retain their existing art. Separate Art textures are still missing for
-# these small interactive tokens; never invent final object illustrations.
-func _draw_missing_art_marker() -> void:
+# The loose cable end still needs a visible pickup marker.
+func _draw_loose_cable_marker() -> void:
 	var c := Color("#717f93")
 	if burning:
 		c = Color("#ba6550")
@@ -204,21 +215,11 @@ func _draw() -> void:
 		draw_rect(Rect2(-hit_size.x * 0.25, hit_size.y * 0.3 - 4, hit_size.x * 0.5, 4), Color("77706a"))
 		draw_burn_sprite()
 		return
-	if kind in [Kind.OUTLET, Kind.TRASHCAN, Kind.PLUSHIE, Kind.PLANT, Kind.FOOD]:
-		_draw_missing_art_marker()
-		if kind == Kind.PLANT and _shards_active:
-			# Even broken shards have no supplied Art. The hazard stays active,
-			# but its visual must remain a clear placeholder, not fake pottery.
-			for offset in [-19.0, 13.0]:
-				draw_rect(Rect2(offset, 10, 9, 9), Color("#717f93"))
-				draw_string(ThemeDB.fallback_font, Vector2(offset+1, 18), "?",
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#ffffff"))
-		draw_condition_bar(Vector2(-16, -hit_size.y * 0.5 - 11))
-		draw_burn_sprite()
-		return
 	var c := Color("8d6654")
 	if burning: c = Color("ad5940")
 	if destroyed_item: c = Color("494344")
+	var sprite_tint := Color("#777177") if destroyed_item else Color.WHITE
+	var condition_bar_y := -hit_size.y * 0.5 - 11.0
 	match kind:
 		Kind.CLOCK:
 			draw_circle(Vector2.ZERO, 21, c)
@@ -236,36 +237,29 @@ func _draw() -> void:
 			draw_rect(Rect2(23, -8, 5, 5), Color("e4a454") if powered else Color("b4c1b5"))
 			if opened:
 				for i in contents:
-					draw_rect(Rect2(-21 + i * 11, 3, 8, 5), Color("e4ae63"))
+					draw_texture_rect(NUGGET, Rect2(-24 + i * 11, -3, 12, 12), false)
 		Kind.OUTLET:
-			draw_rect(Rect2(-9, -11, 18, 22), Color("d6cfbc"))
-			draw_rect(Rect2(-4, -4, 2, 5), Color("555761"))
-			draw_rect(Rect2(2, -4, 2, 5), Color("555761"))
+			draw_texture(OUTLET_PLUGGED if plugged else OUTLET, Vector2(-9, -13))
 		Kind.TRASHCAN:
-			draw_rect(Rect2(-19, -26, 38, 52), c)
-			draw_rect(Rect2(-22, -28, 44, 6), Color("d0a67c"))
+			draw_texture_rect(TRASHCAN, Rect2(-14, -26, 29, 52), false, sprite_tint)
 		Kind.PLUSHIE:
-			draw_circle(Vector2(0, 1), 14, c)
-			draw_circle(Vector2(-9, -10), 6, c)
-			draw_circle(Vector2(9, -10), 6, c)
+			draw_texture_rect(PLUSH, Rect2(-15, -15, 30, 30), false, sprite_tint)
 		Kind.PLANT:
-			draw_rect(Rect2(-14, 5, 28, 17), c)
 			if _shards_active:
-				draw_rect(Rect2(-22, 17, 8, 5), Color("9a7259"))
-				draw_rect(Rect2(12, 18, 9, 4), Color("9a7259"))
-			if not destroyed_item:
-				draw_line(Vector2(0, 5), Vector2(0, -23), Color("5f9d70"), 4)
-				draw_circle(Vector2(-9, -16), 8, Color("6aab72"))
-				draw_circle(Vector2(9, -18), 8, Color("6aab72"))
+				draw_texture_rect(BROKEN_PLANT, Rect2(-26, support_half_height - 16, 52, 16), false)
+			else:
+				draw_texture(PLANT, Vector2(-18, -support_half_height), sprite_tint)
+			condition_bar_y = -support_half_height - 11.0
 		Kind.BOOKSHELF:
 			# Artwork already exists in the room texture; show condition through a bar.
 			pass
 		Kind.FOOD:
-			draw_rect(Rect2(-9, -7, 18, 14), Color("9fba69") if not destroyed_item else c)
+			draw_texture(CABBAGE, Vector2(-8, -8), sprite_tint)
 		Kind.CABLE:
 			var fan: GameplayAppliance = get_node("../../Appliances/FanDevice") as GameplayAppliance
-			# Functional cable route stays visible. Plug art is not supplied.
-			draw_line(Vector2.ZERO, fan.global_position - global_position, Color("333942"), 3.0)
-			_draw_missing_art_marker()
-	draw_condition_bar(Vector2(-16, -hit_size.y * 0.5 - 11))
+			var cable_end := OUTLET_PLUG_TIP if plugged else Vector2.ZERO
+			draw_line(cable_end, fan.global_position - global_position, Color("333942"), 3.0)
+			if not plugged:
+				_draw_loose_cable_marker()
+	draw_condition_bar(Vector2(-16, condition_bar_y))
 	draw_burn_sprite()

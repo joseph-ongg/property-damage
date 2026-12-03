@@ -27,13 +27,25 @@ func _run() -> void:
     var p2:=room.get_node("Player2") as GameplayPlayer
     p2.global_position=Vector2(850,455)
     p2.velocity=Vector2.ZERO
+    var plant := room.get_node("WorldItems/Plant") as GameplayWorldItem
+    var sill := room.get_node("WindowSill") as GameplayOneWayLedge
+    check(sill.world_surface_bounds().has_point(plant.global_position + Vector2(0, plant.support_half_height))
+        and plant.provides_grid_fuel(), "Plant spawns supported on the upper-left windowsill")
+    p1.global_position = Vector2(plant.global_position.x, 165)
+    p1.velocity = Vector2.ZERO
+    await frames(15)
+    await tap(KEY_C)
+    check(room.held_items.get(1) == plant, "Real P1 C key picks up plant from the sill")
+    await tap(KEY_C)
+    await frames(90)
+    check(plant.destroyed_item and plant._shards_active, "Thrown plant breaks into shards on impact")
     p1.global_position=Vector2(324,455)
     p1.velocity=Vector2.ZERO
     await frames(6)
     await tap(KEY_C)
     var carried:=room.held_items.get(1) as GameplayBurnableProp
     check(is_instance_valid(carried) and carried.item_name=="PLUSHIE",
-        "Real P1 C key picks up unauthored ? Plushie without breaking item rules")
+        "Real P1 C key picks up Plushie")
     await tap(KEY_C)
     check(not room.held_items.has(1), "Second real C key throws held object")
     p1.global_position=Vector2(648,455)

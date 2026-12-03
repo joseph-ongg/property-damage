@@ -362,18 +362,15 @@ func _update_character_sprite(moving: bool) -> void:
 	sprite.position.y = -10.0
 
 
-## Let the round controller show the actual Art Team Ninja_dead frame
-## without applying the generic tilt to an already-sideways authored pose.
-## Other characters retain their original KO visual.
+## Show the authored KO pose when the character has one.
 func show_art_team_ko() -> bool:
 	var set: GameplayCharacterVisualSet = _character_visuals()
 	if set == null or set.dead_texture == null or sprite_override != null:
 		return false
 	sprite.texture = set.dead_texture
 	_apply_art_size()
-	# Unlike the left-facing upright Ninja, Ninja_dead's authored fallen
-	# body points RIGHT. Flipping at world-left keeps KO direction coherent.
-	sprite.flip_h = facing < 0
+	# The Ninja KO art faces right and the Werewolf KO art faces left.
+	sprite.flip_h = facing > 0 if character_kind == "werewolf" else facing < 0
 	sprite.rotation = 0.0
 	sprite.modulate = Color.WHITE
 	return true
