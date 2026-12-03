@@ -82,12 +82,23 @@ func _run() -> void:
 	microwave.interact(p1)
 	check(p1.health == 60.0 and microwave.contents == 2, "warm nugget restores fifty HP")
 	var plant_fragile: GameplayWorldItem = room.get_node("WorldItems/Plant")
+	plant_fragile.global_position = Vector2(660, 498 - plant_fragile.support_half_height)
 	plant_fragile._break_from_throw()
 	check(plant_fragile.destroyed_item and not plant_fragile.can_pick_up(p1), "fragile plant breaks after a throw and cannot be carried again")
 	var shards_victim_health := p2.health
-	p2.global_position = plant_fragile.global_position
-	plant_fragile._process(0.01)
-	check(p2.health == shards_victim_health - 5.0, "stepping on plant shards deals five HP")
+	p2.global_position = Vector2(650, 478)
+	plant_fragile._physics_process(0.01)
+	check(p2.health == shards_victim_health - 5.0 and p2.velocity.x < 0.0 and p2.velocity.y < 0.0,
+		"stepping on plant shards deals five HP and knocks the player away")
+	p2.velocity = Vector2.ZERO
+	await create_timer(p2.health_component.invulnerable_time + 0.1).timeout
+	check(p2.health == shards_victim_health - 5.0, "standing on shards applies only one hit")
+	p2.global_position = Vector2(595, 478)
+	await physics_frame
+	await physics_frame
+	p2.global_position = Vector2(650, 478)
+	plant_fragile._physics_process(0.01)
+	check(p2.health == shards_victim_health - 10.0, "leaving and returning to shards deals damage again")
 	var food: GameplayWorldItem = room.get_node("WorldItems/Food")
 	check(food.has_tag("throwable") and food.max_hp == 1.0, "fridge food is throwable with one HP")
 	# Independent throw scenario starts after Eva's hit invulnerability ends.

@@ -78,7 +78,7 @@ Run an individual test from the repository root using Godot 4.7.2 Standard:
 | `gameplay_advanced_test.gd` | Double jumps, air momentum, book pickup, and appliances |
 | `gameplay_full_flow_test.gd` | Combined two-player movement, double jumps, Spark, drops, interactions, simultaneous magic, and long play |
 | `gameplay_keyboard_chords_test.gd` | Physical Shift+W, concurrent keyboard controls, and F/Enter Spark |
-| `gameplay_input_layout_test.gd` | Down+Jump on solid floors, independent on-screen P1/P2 key guides |
+| `gameplay_input_layout_test.gd` | Drop attempts on solid floors, independent on-screen P1/P2 key guides |
 | `gameplay_visual_design_test.gd` | PPT character sprite footprints, room artwork dimensions, measured HUD text fitting |
 | `gameplay_project_start_test.gd` | F5 startup loads the actual playable two-player scene, not the placeholder |
 | `gameplay_midsem_art_test.gd` | Character design static/run GIF frames, red P2, Art Team furniture sprites and 6-frame pixel fireball |
@@ -119,7 +119,7 @@ See [`TEAM_INTEGRATION.md`](TEAM_INTEGRATION.md) for collision shape compatibili
 
 ## 9. Local playtest presentation
 
-The MSD living-room scene uses a 960×540 pixel layout. P1 and P2 have separate always-visible control panels with their required core keys and optional interactions; a compact top banner shows pause/restart keys and real Simulation status. The pause overlay uses the same blue/red player palette. `S+W` or `Down+Up` is a dedicated drop attempt: it will never trigger an accidental jump on a solid floor. Character idle/run art is imported from the Art Team Character design slide via `art/import_midsem_art.py` (original uncropped 736×736 PNG and GIF frames, scaled only at runtime in Godot), and matches Angela-compatible 32×64 colliders while retaining the original feet height. P2 is recolored red; the room imports Art Team furniture tiles, and projectiles use hand-painted pixel fireball frames.
+The MSD living-room scene uses a 960×540 pixel layout. P1 and P2 have separate always-visible control panels with their required core keys and optional interactions; a compact top banner shows pause/restart keys and real Simulation status. The pause overlay uses the same blue/red player palette. P1 presses `S` to drop through a one-way platform. P2 presses the Down arrow. Character idle/run art is imported from the Art Team Character design slide via `art/import_midsem_art.py` (original uncropped 736×736 PNG and GIF frames, scaled only at runtime in Godot), and matches Angela-compatible 32×64 colliders while retaining the original feet height. P2 is recolored red; the room imports Art Team furniture tiles, and projectiles use hand-painted pixel fireball frames.
 
 ## 10. Art Team scene and material alignment
 
@@ -475,7 +475,7 @@ Eight new one-way surfaces are integrated with the existing MSD living room:
 window sill, air-conditioner rim, bed/sofa, two Art-painted picture frames,
 and three new wall-mounted pixel bookshelves. Their collision shapes are
 world-layer-1 only and retain the existing `CharacterBody2D` one-way physics,
-including Down+Jump drop-through, two-player independence, and thrown-book
+including one-key drop-through, two-player independence, and thrown-book
 support. Original floor, bookshelf, table and refrigerator collisions remain.
 
 The bookshelf plates and deterministic hand-drawing script live at

@@ -31,6 +31,16 @@ SOURCES = {
     'Wolf walking on fire.piskel': 'wolf_fire',
     'Tree.piskel': 'garden_tree_new',
     'Hose.piskel': 'garden_hose_full',
+    'Ninja_front.piskel': 'ninja_front',
+    'Wolf_dead.piskel': 'wolf_dead',
+    'Regular MC.piskel': 'mage_idle',
+    'Damage MC.piskel': 'mage_damage',
+    'Hit MC.piskel': 'mage_hit',
+    'Dead sprite.piskel': 'mage_death',
+    'burning.piskel': 'mage_burning',
+    'fire.piskel': 'fire',
+    'Living room map.piskel': 'living_room_map',
+    'garden w_sky.piskel': 'garden_with_sky',
 }
 
 
@@ -38,7 +48,7 @@ def _decode(value):
     return json.loads(value) if isinstance(value, str) else value
 
 
-def frames_of(source: Path) -> tuple[list[Image.Image], int]:
+def frames_of(source: Path, layer_names: set[str] | None = None) -> tuple[list[Image.Image], int]:
     doc = json.loads(source.read_text(encoding="utf-8"))
     piskel = doc["piskel"]
     width, height = int(piskel["width"]), int(piskel["height"])
@@ -47,9 +57,11 @@ def frames_of(source: Path) -> tuple[list[Image.Image], int]:
     count = max(int(layer["frameCount"]) for layer in layers)
     frames = [Image.new("RGBA", (width, height)) for _ in range(count)]
 
-    # Piskel stores topmost layers first; paint back to front. Each chunk
-    # carries a tiled PNG and a 2D layout mapping tiles to frame indices.
-    for layer in reversed(layers):
+    # Piskel composites the stored layers in order, drawing each over the previous.
+    # Each chunk carries a tiled PNG and a column-major layout of frame indices.
+    for layer in layers:
+        if not layer.get("export", True) or (layer_names is not None and layer["name"] not in layer_names):
+            continue
         opacity = float(layer.get("opacity", 1.0))
         for chunk in layer.get("chunks", []):
             data = chunk["base64PNG"].split(",", 1)[-1]
@@ -88,6 +100,11 @@ def export() -> list[dict]:
         # x80..280 is ONLY the laid-out tube/tip; x260..280, y56..66 is
         # the authentic detachable tip, not a newly drawn replacement.
         derived_regions = {}
+        if stem == "garden_with_sky":
+            # The arena already uses separated, collision-aligned scenery and props.
+            sky, _ = frames_of(src, {"Layer 1", "Layer 3", "Layer 2"})
+            sky[0].save(OUTPUT / "garden_sky.png", optimize=True)
+            outputs.append("garden_sky.png")
         if stem == "garden_hose_full":
             for output_name, xyxy in {
                 "garden_hose_tube_latest.png": (80, 0, 280, 66),
@@ -95,10 +112,15 @@ def export() -> list[dict]:
             }.items():
                 frames[0].crop(xyxy).save(OUTPUT / output_name, optimize=True)
                 derived_regions[output_name] = list(xyxy)
+        provenance = (
+            {"source_archive": "drive-download-20261203T021220Z-1-001.zip"}
+            if stem in {"wolf_dead", "garden_with_sky"}
+            else {"original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ"}
+        )
         manifest.append({
             "derived_regions": derived_regions,
             "original_name": source_name,
-            "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+            **provenance,
             "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
             "frame_count": len(frames),
             "frame_size": list(frames[0].size),

@@ -33,9 +33,9 @@ For the separate fantasy experiment, open
 
 ## Required gameplay inputs and physics
 
-- P1 uses A/D movement, W jump/double jump, S+W platform drop, F Spark;
+- P1 uses A/D movement, W jump/double jump, S platform drop, F Spark;
   E interactions and G ranged magic are optional prototypes.
-- P2 uses Left/Right, Up jump/double jump, Down+Up drop, Enter Spark;
+- P2 uses Left/Right, Up jump/double jump, Down platform drop, Enter Spark;
   Shift interactions and period ranged magic are optional prototypes.
 - Independent `p1_*`/`p2_*` actions are registered at runtime by
   `gameplay/input_actions.gd` without changing global `project.godot`.

@@ -73,12 +73,10 @@ func _run() -> void:
 	check(p2.is_on_floor() and absf(p2.global_position.y-297.0)<3.0,"P2 lands on AC rim independently")
 	await snap("both_landed")
 	Input.action_press("p1_down")
-	Input.action_press("p1_jump")
 	await frames(2)
-	Input.action_release("p1_jump")
 	Input.action_release("p1_down")
 	await frames(64)
-	check(p1.global_position.y>248.0,"Down+Jump drops P1 through sill instead of getting stuck")
+	check(p1.global_position.y>248.0,"S drops P1 through the sill")
 	check(p2.is_on_floor() and p2.global_position.y<310.0,"P1's drop-through does not affect P2 on the AC")
 	await snap("after_drop")
 	# Existing thrown book logic must be able to settle on the new shelf.

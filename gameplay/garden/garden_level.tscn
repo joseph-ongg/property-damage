@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://gameplay/garden/garden_level.gd" id="1_level"]
 [ext_resource type="Texture2D" path="res://gameplay/garden/original_art_parts/garden_without_dynamic_props.png" id="2_original"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://gameplay/garden/garden_tree_branch.gd" id="8_tree"]
 [ext_resource type="Texture2D" path="res://gameplay/art_team/exported/garden_tree_new_0.png" id="9_tree_latest"]
 [ext_resource type="Texture2D" path="res://gameplay/art_team/exported/garden_hose_tube_latest.png" id="10_hose_latest"]
+[ext_resource type="Texture2D" path="res://gameplay/art_team/exported/garden_sky.png" id="11_sky"]
 
 [sub_resource type="RectangleShape2D" id="floor"]
 size = Vector2(852, 40)
@@ -19,11 +20,11 @@ size = Vector2(84, 132)
 [node name="Garden" type="Node2D"]
 script = ExtResource("1_level")
 
-[node name="Sky" type="ColorRect" parent="."]
+[node name="Sky" type="Sprite2D" parent="."]
 z_index = -12
-offset_right = 960.0
-offset_bottom = 540.0
-color = Color(0.765, 0.803, 0.871, 1)
+centered = false
+texture_filter = 1
+texture = ExtResource("11_sky")
 
 [node name="ArtTeamGardenBackground" type="Sprite2D" parent="."]
 z_index = -5

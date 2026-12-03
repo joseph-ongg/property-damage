@@ -5,7 +5,10 @@
 ## 参考 Jackson / c897a2e 的 cell_changed 信号驱动重绘。
 ## Based on Jackson commit c897a2e: redraw in response to cell_changed.
 extends Node2D
-const FIRE_ART: Texture2D = preload("res://gameplay/msd/art/FIRE.png")
+signal fire_activity_changed(active: bool)
+
+const FIRE_ART: Texture2D = preload("res://gameplay/art_team/exported/fire_0.png")
+const FLAME_REGION := Rect2(10, 10, 12, 14)
 
 @export_node_path("Node2D") var grid_path: NodePath
 
@@ -28,12 +31,18 @@ func _ready() -> void:
 
 
 func _on_cell_changed(x: int, y: int) -> void:
+	var was_active := has_active_fire()
 	var cell := Vector2i(x, y)
 	if _grid.is_burning(x, y):
 		_burning_cells[cell] = true
 	else:
 		_burning_cells.erase(cell)
+	if was_active != has_active_fire():
+		fire_activity_changed.emit(has_active_fire())
 	queue_redraw()
+
+func has_active_fire() -> bool:
+	return not _burning_cells.is_empty()
 
 
 func _draw() -> void:
@@ -44,5 +53,5 @@ func _draw() -> void:
 		# All flame elements snap to whole pixels, matching the pixel projectile.
 		# Keep within the MaterialGrid cell and let Ethan own burn state.
 		var center := (Vector2(cell) * size + Vector2.ONE * size * 0.5).round()
-		var px := maxf(1.0, roundf(size / 16.0))
-		draw_texture(FIRE_ART, center)
+		var flame_size := FLAME_REGION.size * (size / 16.0)
+		draw_texture_rect_region(FIRE_ART, Rect2(center - flame_size * 0.5, flame_size), FLAME_REGION)

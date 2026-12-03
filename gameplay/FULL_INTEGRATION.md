@@ -15,7 +15,7 @@ or Garden.
 | Action | P1 | P2 |
 | --- | --- | --- |
 | Move and double jump | A/D, W | Left/Right, Up |
-| Drop down | S+W | Down+Up |
+| Drop down | S | Down |
 | Attack | G | Period |
 | Ignite nearby cells | F | Enter |
 | Pick up / throw | C | Comma |

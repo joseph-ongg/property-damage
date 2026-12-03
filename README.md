@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | Move / steer in air | `A` / `D` | Left / Right arrows |
 | Fixed-height first jump and double jump | `W` (press twice) | Up arrow (press twice) |
-| Drop through a one-way platform | `S` + `W` | Down + Up arrows |
+| Drop through a one-way platform | `S` | Down arrow |
 | Spark: attempt to ignite the cell ahead | `F` | `Enter` |
 | Ranged magic projectile (experimental) | `G` | `.` (period) |
 | Pick up / throw a throwable item | `C` | `,` (comma) |
@@ -26,7 +26,7 @@
 | Pause / resume | `P` or `Esc` | Shared |
 | Restart the currently played Gameplay scene when unpaused | `R` | Shared |
 
-Down+Jump only drops through one-way platforms; it does not jump from solid floors. Dash is disabled in the living-room playtest. The separate fantasy test scene uses `Q` and `/` for Dash. Available interactions appear contextually near nearby objects.
+The drop key works on one-way platforms. Dash is disabled in the living-room playtest. The separate fantasy test scene uses `Q` and `/` for Dash. Available interactions appear contextually near nearby objects.
 
 ## Implemented features
 

@@ -22,7 +22,6 @@
 [ext_resource type="Texture2D" uid="uid://drl80hq1kfoq1" path="res://gameplay/platforms/sprites/wall_bookshelf_teal.png" id="20_teal"]
 [ext_resource type="Texture2D" uid="uid://bhgxbdjcv76r3" path="res://gameplay/platforms/sprites/wall_bookshelf_walnut.png" id="21_walnut"]
 [ext_resource type="Script" uid="uid://dv34xpppces67" path="res://gameplay/msd/world_item.gd" id="22_world_item"]
-[ext_resource type="Script" uid="uid://de63p6wktukjs" path="res://sim/ash_overlay.gd" id="23_ash"]
 
 [sub_resource type="RectangleShape2D" id="shape_floor"]
 size = Vector2(960, 40)
@@ -322,10 +321,6 @@ script = ExtResource("11_hints")
 z_index = 31
 script = ExtResource("12_conditions")
 
-[node name="AshOverlay" type="Node2D" parent="." unique_id=1174791330]
-z_index = 5
-script = ExtResource("23_ash")
-
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1107481363]
 
 [node name="TopBar" type="ColorRect" parent="HUD" unique_id=994084383]
@@ -459,7 +454,7 @@ offset_right = 463.0
 offset_bottom = 520.0
 theme_override_colors/font_color = Color(0.91, 0.93, 0.91, 1)
 theme_override_font_sizes/font_size = 11
-text = "A/D MOVE     W x2 JUMP     S+W DROP"
+text = "A/D MOVE     W x2 JUMP     S DROP"
 
 [node name="ControlsExtraP1" type="Label" parent="HUD" unique_id=923357896]
 offset_left = 66.0
@@ -502,7 +497,7 @@ offset_right = 948.0
 offset_bottom = 520.0
 theme_override_colors/font_color = Color(0.94, 0.9, 0.87, 1)
 theme_override_font_sizes/font_size = 11
-text = "ARROWS MOVE     UP x2 JUMP     DOWN+UP DROP"
+text = "ARROWS MOVE     UP x2 JUMP     DOWN DROP"
 
 [node name="ControlsExtraP2" type="Label" parent="HUD" unique_id=1023042882]
 offset_left = 545.0

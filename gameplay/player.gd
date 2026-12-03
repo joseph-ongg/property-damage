@@ -33,6 +33,7 @@ signal sparked(player_index: int, target: Vector2, accepted: bool)
 signal interact_pressed(player_index: int, player: GameplayPlayer)
 signal carry_pressed(player_index: int, player: GameplayPlayer)
 signal magic_attacked(player_index: int, player: GameplayPlayer)
+signal landed
 
 @export_range(1, 2) var player_index: int = 1
 @export var tint: Color = Color("51d8c5")
@@ -76,6 +77,7 @@ var _action_pose_remaining: float = 0.0
 var _spark_art_pose_remaining: float = 0.0
 var _spark_art_pose_elapsed: float = 0.0
 var _hurt_pose_elapsed: float = 0.0
+var _ko_animation: Tween
 var _dash_was_active: bool = false
 var _magic_cooldown: float = 0.0
 var _attack_buffer_left: float = 0.0
@@ -133,6 +135,8 @@ func set_character_kind(kind: String) -> void:
 		push_warning("Unknown character: " + kind)
 		return
 	character_kind = kind
+	if _ko_animation != null:
+		_ko_animation.kill()
 	if _base_motor_speed > 0.0:
 		motor.speed = _base_motor_speed * float(CHARACTER_MOVE[kind])
 	if _base_motor_jump_speed > 0.0:
@@ -169,6 +173,9 @@ func _on_character_hurt(_amount: int) -> void:
 	# Four original Art Team Ninja_injured Piskel frames @12FPS need ~0.34s.
 	# Other characters keep existing Eva damage and 0.25s hurt cadence.
 	_hurt_pose_seconds = 0.34 if character_kind == "ninja" else 0.25
+	var visuals := _character_visuals()
+	if visuals != null and not visuals.hurt_frames.is_empty():
+		_hurt_pose_seconds = visuals.hurt_frames.size() / visuals.hurt_fps
 	_hurt_pose_elapsed = 0.0
 	_update_character_sprite(false)
 
@@ -201,11 +208,7 @@ func _physics_process(delta: float) -> void:
 		_sync_sprite_facing()
 		queue_redraw()
 	var jump := Input.is_action_just_pressed(prefix + "jump")
-	# 只有站在单向平台上按住下+跳才下穿，实体地板不会失效。
-	# Require Down+Jump on a one-way platform; solid floors remain solid.
-	if jump and Input.is_action_pressed(prefix + "down"):
-		# Down+Jump is a dedicated drop attempt, never an accidental jump
-		# from solid floors or an ordinary upward leap when no platform exists.
+	if platform_drop.enabled and Input.is_action_just_pressed(prefix + "down"):
 		platform_drop.try_drop(self)
 		jump = false
 	if dash_enabled and Input.is_action_just_pressed(prefix + "dash"):
@@ -218,6 +221,7 @@ func _physics_process(delta: float) -> void:
 	platform_drop.tick(self, delta)  # 离开单向平台后立即恢复原碰撞。 / Restore normal collision after dropping through a one-way platform.
 	if not was_grounded and is_on_floor():
 		landing_fx.trigger()
+		landed.emit()
 	if enhanced_jumping:
 		var remaining := motor.jumps_remaining()
 		var charge_text := "◆ ".repeat(remaining).strip_edges() if remaining > 0 else "·"
@@ -323,11 +327,14 @@ func _sync_sprite_facing() -> void:
 
 
 func _update_character_sprite(moving: bool) -> void:
+	if _ko_animation != null and _ko_animation.is_running():
+		return
 	# An Inspector override always takes priority over the PPT-derived frames.
 	# When standing use the Character design static; when walking animate the
 	# two original GIF frames at the deck's 80ms cadence.
 	var target_texture: Texture2D = sprite_override
-	if target_texture == null and _character_visuals() != null:
+	var visuals := _character_visuals()
+	if target_texture == null and visuals != null:
 		var pose := "run" if moving else "idle"
 		var pose_clock := _animation_clock
 		if _hurt_pose_seconds > 0.0:
@@ -336,12 +343,10 @@ func _update_character_sprite(moving: bool) -> void:
 		elif character_kind == "ninja" and _spark_art_pose_remaining > 0.0:
 			pose = "action"
 			pose_clock = _spark_art_pose_elapsed
-		elif character_kind == "werewolf" and _bridge != null and hazard != null \
+		elif not visuals.burn_frames.is_empty() and _bridge != null and hazard != null \
 				and _bridge.is_burning_world(hazard._feet_world(self)):
-			# The Art Team's "Wolf walking on fire" is purely a visual
-			# reaction to existing Eva/Simulation fire. No new fire damage.
 			pose = "burn"
-		target_texture = _character_visuals().texture_for(pose, pose_clock)
+		target_texture = visuals.texture_for(pose, pose_clock)
 	if target_texture == null:
 		if _action_pose_remaining > 0.0:
 			target_texture = MAGE1_ACTION if player_index == 1 else MAGE2_ACTION
@@ -358,16 +363,24 @@ func _update_character_sprite(moving: bool) -> void:
 	_sync_sprite_facing()
 	# The Art Team's original PNG has asymmetric transparent margins. Center
 	# the visible robe while facing either direction; do not crop source art.
-	sprite.position.x = float(facing) * 4.0 if sprite_override == null and character_kind == "mage" else 0.0
+	sprite.position.x = float(facing) * 4.0 if sprite_override == null and visuals == null else 0.0
 	sprite.position.y = -10.0
 
 
 ## Show the authored KO pose when the character has one.
 func show_art_team_ko() -> bool:
 	var set: GameplayCharacterVisualSet = _character_visuals()
-	if set == null or set.dead_texture == null or sprite_override != null:
+	if set == null or sprite_override != null or (set.dead_texture == null and set.dead_frames.is_empty()):
 		return false
-	sprite.texture = set.dead_texture
+	# Use a tween so the KO finishes while the round screen freezes movement.
+	if _ko_animation != null:
+		_ko_animation.kill()
+	sprite.texture = set.dead_texture if set.dead_frames.is_empty() else set.dead_frames[0]
+	if set.dead_frames.size() > 1:
+		_ko_animation = create_tween()
+		for frame in set.dead_frames.slice(1):
+			_ko_animation.tween_interval(1.0 / set.dead_fps)
+			_ko_animation.tween_callback(sprite.set.bind("texture", frame))
 	_apply_art_size()
 	# The Ninja KO art faces right and the Werewolf KO art faces left.
 	sprite.flip_h = facing > 0 if character_kind == "werewolf" else facing < 0

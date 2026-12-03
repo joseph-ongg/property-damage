@@ -108,8 +108,7 @@ func _reset_level_state() -> void:
             world.contents = int(old["contents"])
             world.warm = bool(old["warm"])
             world.removed_from_fridge = bool(old["removed"])
-            world._shards_active = false
-            world._shard_hits.clear()
+            world.reset_plant_shards()
             world._trash_cooldowns.clear()
             world._prior_trash_feet.clear()
         if item is GameplayAppliance:

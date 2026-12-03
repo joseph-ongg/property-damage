@@ -2,6 +2,8 @@
 class_name GameplayMotor
 extends Node
 
+signal jumped
+
 @export var speed: float = 245.0
 @export var ground_acceleration: float = 1500.0
 @export var air_acceleration: float = 1000.0
@@ -52,7 +54,9 @@ func step(body: CharacterBody2D, delta: float, horizontal: float, jumping: bool,
 		if _coyote_left <= 0.0:
 			_jumps_left = mini(_jumps_left, max_jumps - 1)
 
-	if jumping:
+	if force_airborne:
+		_jump_buffer_left = 0.0
+	elif jumping:
 		_jump_buffer_left = jump_buffer_time
 	else:
 		_jump_buffer_left = maxf(0.0, _jump_buffer_left - delta)
@@ -102,3 +106,5 @@ func step(body: CharacterBody2D, delta: float, horizontal: float, jumping: bool,
 	body.move_and_slide()
 	if body.is_on_floor():
 		_jumps_left = max_jumps
+	if launch:
+		jumped.emit()

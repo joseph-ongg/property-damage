@@ -1,7 +1,5 @@
 ## Garden adapter around the already-merged GameplayBurnableProp
 ## prototype, not Austin's separately owned austin/items code.
-## Artwork for apples/gnomes has NOT been supplied independently by Art Team.
-## Visual placeholders are explicitly named; no fabricated "Art Team" credit.
 class_name GameplayGardenThrowable
 extends GameplayBurnableProp
 
@@ -10,12 +8,14 @@ enum Kind { APPLE, GNOME, MUSHROOM, HOSE_END }
 
 const MUSHROOM_RED: Texture2D = preload("res://gameplay/garden/original_art_parts/mushroom_red.png")
 const MUSHROOM_BLUE: Texture2D = preload("res://gameplay/garden/original_art_parts/mushroom_blue.png")
+const APPLE_ART: Texture2D = preload("res://gameplay/garden/apple.png")
+const GNOME_ART: Texture2D = preload("res://gameplay/garden/gnome.png")
 # Latest Art Team separated Hose.piskel, exact 20x10 detachable nozzle
 # pixels (source x260..279, y56..65), not the composite fence picture.
 const HOSE_END_ART: Texture2D = preload("res://gameplay/art_team/exported/garden_hose_tip_latest.png")
 
 ## Real item pixels are measured from the supplied Piskel crop at its
-## existing 2x scene scale. Unknown Art uses the actual 20x20 '?' marker.
+## existing 2x scene scale. The apple and gnome retain their 20x20 footprint.
 ## This optional size override exists only for QA / an approved later
 ## texture's measured pixel footprint; not a guessed damage number.
 @export var design_art_size_override: Vector2 = Vector2.ZERO
@@ -181,13 +181,7 @@ func _draw() -> void:
         draw_texture_rect(HOSE_END_ART,
             Rect2(-art_size * 0.5 + Vector2(16.0, 3.0), art_size), false)
     else:
-        # Apple and gnome lack a supplied standalone Art sprite. Use the
-        # requested small '?' token instead of inventing object artwork.
-        var block_color := Color("#ae5650") if kind == Kind.APPLE else Color("#82938c")
-        draw_rect(Rect2(-10, -12, 20, 20), block_color)
-        draw_rect(Rect2(-10, -12, 20, 20), Color("#f2efe5"), false, 1.5)
-        draw_string(ThemeDB.fallback_font, Vector2(-4.5, 3), "?",
-            HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff6e7"))
+        draw_texture(APPLE_ART if kind == Kind.APPLE else GNOME_ART, _art_hitbox.position)
     if has_method("draw_burn_sprite"):
         call("draw_burn_sprite")
     elif _fallback_burning:

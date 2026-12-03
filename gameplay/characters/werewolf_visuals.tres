@@ -14,7 +14,8 @@
 script = ExtResource("set")
 idle_frames = Array[Texture2D]([ExtResource("idle")])
 run_frames = Array[Texture2D]([ExtResource("idle"), ExtResource("r1")])
-hurt_texture = ExtResource("hurt1")
+hurt_frames = Array[Texture2D]([ExtResource("hurt0"), ExtResource("hurt1")])
+hurt_fps = 2.0
 dead_texture = ExtResource("dead")
 burn_frames = Array[Texture2D]([ExtResource("fire0"), ExtResource("fire1")])
 burn_fps = 2.0

@@ -1,11 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://gameplay/integration/two_map_playtest/two_map_playtest.gd" id="1_script"]
+[ext_resource type="Script" path="res://gameplay/audio/playtest_audio.gd" id="2_audio"]
 
 [node name="TwoMapPlaytest" type="Node2D"]
 script = ExtResource("1_script")
 
 [node name="ArenaHost" type="Node2D" parent="."]
+
+[node name="PlaytestAudio" type="Node" parent="."]
+script = ExtResource("2_audio")
 
 [node name="ScreenLayer" type="CanvasLayer" parent="."]
 layer = 20
