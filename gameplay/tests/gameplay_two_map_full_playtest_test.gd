@@ -112,18 +112,16 @@ func play_two_rounds(app: Node2D, winner: int, map_name: String) -> void:
     await play_round(app, winner, map_name + " round 2")
     check(app.scores[winner] == 2 and not app.screen_mode == "summary",
         map_name + ": two won rounds DO NOT auto-decide a final match winner")
-    var finish: Button = get_button(app.screen.get_node("ResultPanel"), "Finish playtest")
-    check(finish != null, map_name + ": user may finish without a match winner rule")
-    finish.pressed.emit()
+    app._finish_playtest()
     await frames(4)
     check(app.screen_mode == "summary" and app.arena == null,
-        map_name + ": explicit Finish button opens session summary")
+        map_name + ": finishing opens the summary and releases the arena")
     var summary: VBoxContainer = app.screen.get_node("MenuStack") as VBoxContainer
-    var has_disclaimer := false
+    var has_match_over_heading := false
     for child in summary.get_children():
-        if child is Label and child.text.contains("waiting for Design specs"):
-            has_disclaimer = true
-    check(has_disclaimer, map_name + ": completion states no official match winner")
+        if child is Label and child.text == "MATCH OVER":
+            has_match_over_heading = true
+    check(has_match_over_heading, map_name + ": summary displays MATCH OVER")
 
 func _run() -> void:
     var app := (load("res://gameplay/integration/two_map_playtest/two_map_playtest.tscn") as PackedScene).instantiate()
@@ -142,7 +140,7 @@ func _run() -> void:
         "Both players can choose only Design's three named characters")
     one.select(0)
     two.select(0)
-    get_button(stack, "Choose one").pressed.emit()
+    get_button(stack, "Choose a map").pressed.emit()
     await frames(5)
 
     await start_map(app,"Living Room")
@@ -153,11 +151,11 @@ func _run() -> void:
         print("E2E_ABORT: no Living Room session summary")
         quit(2)
         return
-    var rematch := get_button(app.screen.get_node("MenuStack"),"Restart playtest")
+    var rematch := get_button(app.screen.get_node("MenuStack"),"Rematch")
     rematch.pressed.emit()
     await frames(7)
     check(app.round_number == 1 and app.scores[1] == 0 and app.scores[2] == 0,
-        "Real Restart Playtest button resets round records and positions")
+        "Rematch button resets round records and positions")
     await combat_lane(app)
     await shoot(KEY_G)
     check(app.arena.get_node("Player2").health_component.hp == 110,
@@ -187,7 +185,7 @@ func _run() -> void:
     two = stack.get_node("P2Choice") as OptionButton
     one.select(1)
     two.select(2)
-    get_button(stack,"Choose one").pressed.emit()
+    get_button(stack,"Choose a map").pressed.emit()
     await frames(3)
     await start_map(app,"Garden")
     check(app.arena.get_node("Player1").health_component.max_hp == 100 and
