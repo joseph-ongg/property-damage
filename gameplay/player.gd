@@ -54,6 +54,8 @@ signal landed
 ## Buffer an attack pressed during its rate limit; do not discard the tap.
 ## One slot prevents accidental auto-repeat and still honors 0.32s fire cadence.
 @export_range(0.05, 0.5, 0.01) var attack_buffer_seconds: float = 0.36
+## Orange tint shown while burning when the character has no on-fire sprite.
+@export var burning_tint: Color = Color(1.0, 0.55, 0.25)
 @export var platform_drop_enabled: bool = false  # Austin a529274: 可选的单向平台下穿。 / Optional one-way platform drop-through, adapted from Austin a529274.
 
 @onready var motor: GameplayMotor = $Motor
@@ -337,18 +339,22 @@ func _update_character_sprite(moving: bool) -> void:
 	# two original GIF frames at the deck's 80ms cadence.
 	var target_texture: Texture2D = sprite_override
 	var visuals := _character_visuals()
+	var burning := is_burning()
+	var burn_art_shown := false
 	if target_texture == null and visuals != null:
 		var pose := "run" if moving else "idle"
 		var pose_clock := _animation_clock
-		if _hurt_pose_seconds > 0.0:
+		# On-fire art wins over the hurt flash so it stays visible for the
+		# whole burn, including the after-burn once the player leaves the fire.
+		if burning and not visuals.burn_frames.is_empty():
+			pose = "burn"
+			burn_art_shown = true
+		elif _hurt_pose_seconds > 0.0:
 			pose = "hurt"
 			pose_clock = _hurt_pose_elapsed
 		elif character_kind == "ninja" and _spark_art_pose_remaining > 0.0:
 			pose = "action"
 			pose_clock = _spark_art_pose_elapsed
-		elif not visuals.burn_frames.is_empty() and _bridge != null and hazard != null \
-				and _bridge.is_burning_world(hazard._feet_world(self)):
-			pose = "burn"
 		target_texture = visuals.texture_for(pose, pose_clock)
 	if target_texture == null:
 		if _action_pose_remaining > 0.0:
@@ -361,6 +367,8 @@ func _update_character_sprite(moving: bool) -> void:
 	if sprite.texture != target_texture:
 		sprite.texture = target_texture
 		_apply_art_size()
+	# Characters without on-fire art are tinted orange while burning instead.
+	sprite.self_modulate = burning_tint if burning and not burn_art_shown else Color.WHITE
 	# Art Team idle/run/hurt sprites must flip consistently with facing,
 	# including the frames loaded while already moving in a new direction.
 	_sync_sprite_facing()
@@ -370,8 +378,18 @@ func _update_character_sprite(moving: bool) -> void:
 	sprite.position.y = -10.0
 
 
+## True while standing in fire or still taking after-burn damage.
+func is_burning() -> bool:
+	if hazard == null or health_component == null or not health_component.is_alive():
+		return false
+	if hazard.is_burning():
+		return true
+	return _bridge != null and _bridge.is_burning_world(hazard._feet_world(self))
+
+
 ## Show the authored KO pose when the character has one.
 func show_art_team_ko() -> bool:
+	sprite.self_modulate = Color.WHITE
 	var set: GameplayCharacterVisualSet = _character_visuals()
 	if set == null or sprite_override != null or (set.dead_texture == null and set.dead_frames.is_empty()):
 		return false

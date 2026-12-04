@@ -25,6 +25,9 @@ const CHARACTER_ICONS: Array[Texture2D] = [
     preload("res://gameplay/art_team/exported/wolf_walk_0.png"),
 ]
 
+## Design: seconds the death sprite and sound play before the round result.
+@export var death_delay_seconds: float = 3.0
+
 var selected_kinds: Array[String] = ["mage", "mage"]
 var selected_map: String = ""
 var arena: Node2D
@@ -204,6 +207,15 @@ func _on_fighter_died(loser_index: int) -> void:
         bullet.set_physics_process(false)
         bullet.queue_free()
     round_ended.emit(winner)
+    # Both controllers stay frozen and round_over blocks a second KO, so
+    # nothing can change the result while the death plays out.
+    var dying_arena := arena
+    if death_delay_seconds > 0.0:
+        await get_tree().create_timer(death_delay_seconds, false).timeout
+    # Skip if the player left this round (maps/summary) during the delay.
+    if not is_instance_valid(dying_arena) or arena != dying_arena or not round_over:
+        return
+    playtest_audio.play_round_end()
     _show_result(winner)
 
 func _show_fight_hud() -> void:

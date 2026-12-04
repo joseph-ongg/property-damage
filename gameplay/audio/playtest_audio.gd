@@ -87,6 +87,10 @@ func end_round() -> void:
     _music.stop()
     _fire.stop()
     _play(DEATH, -7.0)
+
+
+## Played when the round result appears, after the death delay.
+func play_round_end() -> void:
     _play(ROUND_END, -9.0)
 
 
