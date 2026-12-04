@@ -1,101 +1,104 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://dfrt6alwmt7by"]
 
-[ext_resource type="Script" path="res://gameplay/garden/garden_level.gd" id="1_level"]
-[ext_resource type="Texture2D" path="res://gameplay/garden/original_art_parts/garden_without_dynamic_props.png" id="2_original"]
+[ext_resource type="Script" uid="uid://cn8rlgisl27mf" path="res://gameplay/garden/garden_level.gd" id="1_level"]
+[ext_resource type="Texture2D" uid="uid://dko8a2m6lng0g" path="res://gameplay/garden/original_art_parts/garden_without_dynamic_props.png" id="2_original"]
 [ext_resource type="PackedScene" path="res://gameplay/prefabs/gameplay_player.tscn" id="3_player"]
-[ext_resource type="Script" path="res://gameplay/integration/ethan_material_grid.gd" id="4_grid"]
-[ext_resource type="Script" path="res://gameplay/components/fire_bridge.gd" id="5_bridge"]
-[ext_resource type="Script" path="res://gameplay/garden/garden_mechanics.gd" id="6_mechanics"]
-[ext_resource type="Script" path="res://gameplay/demo/fire_visuals.gd" id="7_flames"]
-[ext_resource type="Script" path="res://gameplay/garden/garden_tree_branch.gd" id="8_tree"]
-[ext_resource type="Texture2D" path="res://gameplay/art_team/exported/garden_tree_new_0.png" id="9_tree_latest"]
-[ext_resource type="Texture2D" path="res://gameplay/art_team/exported/garden_hose_tube_latest.png" id="10_hose_latest"]
+[ext_resource type="Script" uid="uid://btvvfvyg386yg" path="res://gameplay/integration/ethan_material_grid.gd" id="4_grid"]
+[ext_resource type="Script" uid="uid://yjex0sqsly22" path="res://gameplay/components/fire_bridge.gd" id="5_bridge"]
+[ext_resource type="Script" uid="uid://debg3m3f72sfa" path="res://gameplay/garden/garden_mechanics.gd" id="6_mechanics"]
+[ext_resource type="Script" uid="uid://c7oi2qruh67dv" path="res://gameplay/demo/fire_visuals.gd" id="7_flames"]
+[ext_resource type="Script" uid="uid://ciy4f5hadr3aj" path="res://gameplay/garden/garden_tree_branch.gd" id="8_tree"]
+[ext_resource type="Texture2D" uid="uid://mvwwm7uw0qxv" path="res://gameplay/art_team/exported/garden_tree_new_0.png" id="9_tree_latest"]
+[ext_resource type="Texture2D" uid="uid://be7e47yxo344x" path="res://gameplay/art_team/exported/garden_hose_tube_latest.png" id="10_hose_latest"]
 
 [sub_resource type="RectangleShape2D" id="floor"]
 size = Vector2(852, 40)
-[sub_resource type="RectangleShape2D" id="tree_trunk_core"]
-size = Vector2(84, 132)
 
-[node name="Garden" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="tree_trunk_core"]
+size = Vector2(84, 3)
+
+[node name="Garden" type="Node2D" unique_id=124226267]
 script = ExtResource("1_level")
 
-[node name="Sky" type="ColorRect" parent="."]
+[node name="Sky" type="ColorRect" parent="." unique_id=343584588]
 z_index = -12
 offset_right = 960.0
 offset_bottom = 540.0
 color = Color(0.765, 0.803, 0.871, 1)
 
-[node name="ArtTeamGardenBackground" type="Sprite2D" parent="."]
+[node name="ArtTeamGardenBackground" type="Sprite2D" parent="." unique_id=705223568]
 z_index = -5
+texture_filter = 1
 position = Vector2(480, 270)
 scale = Vector2(2, 2)
-texture_filter = 1
 texture = ExtResource("2_original")
 
-[node name="ArtTeamUpdatedTree" type="Sprite2D" parent="."]
+[node name="ArtTeamUpdatedTree" type="Sprite2D" parent="." unique_id=1542685438]
 z_index = -3
+texture_filter = 1
 position = Vector2(716, 229)
 scale = Vector2(2, 2)
-texture_filter = 1
 texture = ExtResource("9_tree_latest")
 
-[node name="ArtTeamHoseTube" type="Sprite2D" parent="."]
+[node name="ArtTeamHoseTube" type="Sprite2D" parent="." unique_id=553534780]
 z_index = -3
+texture_filter = 1
 position = Vector2(414, 412)
 scale = Vector2(2, 2)
-texture_filter = 1
 texture = ExtResource("10_hose_latest")
 
-[node name="MaterialGrid" type="Node2D" parent="."]
+[node name="MaterialGrid" type="Node2D" parent="." unique_id=1833881453]
 script = ExtResource("4_grid")
 width = 60
 height = 34
 wood_burn_time = 10.0
 oil_burn_time = 10.0
 
-[node name="TickTimer" type="Timer" parent="MaterialGrid"]
+[node name="TickTimer" type="Timer" parent="MaterialGrid" unique_id=997203400]
 
-[node name="FireBridge" type="Node" parent="."]
+[node name="FireBridge" type="Node" parent="." unique_id=1163075550]
 script = ExtResource("5_bridge")
 grid_path = NodePath("../MaterialGrid")
 
-[node name="FireVisuals" type="Node2D" parent="."]
+[node name="FireVisuals" type="Node2D" parent="." unique_id=280599072]
 z_index = 7
 script = ExtResource("7_flames")
 grid_path = NodePath("../MaterialGrid")
 
-[node name="Floor" type="StaticBody2D" parent="."]
+[node name="Floor" type="StaticBody2D" parent="." unique_id=1572548397]
 position = Vector2(480, 496)
-collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=1236246857]
 shape = SubResource("floor")
 
-[node name="TreeTrunk" type="StaticBody2D" parent="."]
+[node name="TreeTrunk" type="StaticBody2D" parent="." unique_id=1757847362]
 position = Vector2(774, 296)
-collision_layer = 1
 collision_mask = 0
 
-[node name="BarkCore" type="CollisionShape2D" parent="TreeTrunk"]
+[node name="BarkCore" type="CollisionShape2D" parent="TreeTrunk" unique_id=1733327307]
+position = Vector2(0, -40)
 shape = SubResource("tree_trunk_core")
 
-[node name="TreeBranch" type="StaticBody2D" parent="."]
-script = ExtResource("8_tree")
-collision_layer = 1
-collision_mask = 0
+[node name="BarkCore2" type="CollisionShape2D" parent="TreeTrunk" unique_id=1288900050]
+position = Vector2(0, 66)
+shape = SubResource("tree_trunk_core")
 
-[node name="Player1" parent="." instance=ExtResource("3_player")]
+[node name="TreeBranch" type="StaticBody2D" parent="." unique_id=1493798052]
+collision_mask = 0
+script = ExtResource("8_tree")
+
+[node name="Player1" parent="." unique_id=352515839 instance=ExtResource("3_player")]
+z_index = 10
 position = Vector2(200, 455)
-player_index = 1
 fire_bridge_path = NodePath("../FireBridge")
 reset_height = 600.0
 dash_enabled = false
 enhanced_jumping = true
 platform_drop_enabled = true
-z_index = 10
 
-[node name="Player2" parent="." instance=ExtResource("3_player")]
+[node name="Player2" parent="." unique_id=684313915 instance=ExtResource("3_player")]
+z_index = 10
 position = Vector2(871, 455)
 player_index = 2
 fire_bridge_path = NodePath("../FireBridge")
@@ -103,28 +106,27 @@ reset_height = 600.0
 dash_enabled = false
 enhanced_jumping = true
 platform_drop_enabled = true
-z_index = 10
 
-[node name="Fences" type="Node2D" parent="."]
+[node name="Fences" type="Node2D" parent="." unique_id=2038537592]
 z_index = -4
 
-[node name="RoseThorns" type="Node2D" parent="."]
+[node name="RoseThorns" type="Node2D" parent="." unique_id=1833758964]
 
-[node name="RoseGateSolids" type="Node2D" parent="."]
+[node name="RoseGateSolids" type="Node2D" parent="." unique_id=1728932214]
 
-[node name="Throwables" type="Node2D" parent="."]
+[node name="Throwables" type="Node2D" parent="." unique_id=1658285619]
 z_index = 12
 
-[node name="Projectiles" type="Node2D" parent="."]
+[node name="Projectiles" type="Node2D" parent="." unique_id=1412052305]
 z_index = 13
 
-[node name="GardenMechanics" type="Node2D" parent="."]
+[node name="GardenMechanics" type="Node2D" parent="." unique_id=338299391]
 z_index = 14
 script = ExtResource("6_mechanics")
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=488909681]
 
-[node name="Status" type="Label" parent="HUD"]
+[node name="Status" type="Label" parent="HUD" unique_id=1906181008]
 offset_left = 20.0
 offset_top = 10.0
 offset_right = 790.0
@@ -133,7 +135,7 @@ theme_override_colors/font_color = Color(0.11, 0.18, 0.14, 1)
 theme_override_font_sizes/font_size = 15
 text = "GARDEN • E / SHIFT: TREE / PICK / THROW / HOSE"
 
-[node name="Note" type="Label" parent="HUD"]
+[node name="Note" type="Label" parent="HUD" unique_id=1894928210]
 offset_left = 20.0
 offset_top = 37.0
 offset_right = 900.0
@@ -142,13 +144,11 @@ theme_override_colors/font_color = Color(0.14, 0.24, 0.18, 1)
 theme_override_font_sizes/font_size = 11
 text = "G / . MAGIC: FENCE 4 HP    •    ROSES: 5 HP CONTACT    •    HOSE: 10 SEC"
 
-
-[node name="PlayerHealth" type="Label" parent="HUD"]
+[node name="PlayerHealth" type="Label" parent="HUD" unique_id=1512642004]
 offset_left = 20.0
 offset_top = 58.0
 offset_right = 520.0
 offset_bottom = 80.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.12, 0.21, 0.15, 1)
 theme_override_font_sizes/font_size = 14
 text = "P1 120 / 120 HP     P2 120 / 120 HP"
