@@ -82,18 +82,15 @@ func _run() -> void:
     grid.set_cell_material(feet_cell.x,feet_cell.y,MaterialGrid.Materials.WOOD)
     check(bridge.ignite_world(fire_feet),"Fire under player feet ignites on Simulation grid")
     var initial_hp := p1.health_component.hp
-    # The integrated Eva FireHazard sends one tick per 0.5 s (1 HP each).
-    # Drive both scheduled ticks rather than collapsing one second into a
-    # single manual tick; Health DoT bypasses projectile invulnerability.
-    p1.hazard.tick(0.51,bridge,p1)
-    p1.hazard.tick(0.51,bridge,p1)
-    check(p1.health_component.hp == initial_hp-2,
-        "One second of fire contact inflicts 2 HP via Eva Health")
+    # The integrated Eva FireHazard sends one 5 HP tick per second (Design:
+    # 25 HP over 5 s). Health DoT bypasses projectile invulnerability.
+    p1.hazard.tick(1.0,bridge,p1)
+    check(p1.health_component.hp == initial_hp-5,
+        "One second of fire contact inflicts 5 HP via Eva Health")
     p1.health_component._process(0.9)
-    p1.hazard.tick(0.51,bridge,p1)
-    p1.hazard.tick(0.51,bridge,p1)
-    check(p1.health_component.hp == initial_hp-4,
-        "Sustained fire contact applies 2 HP each second, not just first hit")
+    p1.hazard.tick(1.0,bridge,p1)
+    check(p1.health_component.hp == initial_hp-10,
+        "Sustained fire contact applies 5 HP each second, not just first hit")
     gm.reset_garden_for_round()
 
     # The shared prefab owns ONE Eva FallDamage instance; Garden must not

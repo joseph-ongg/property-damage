@@ -80,7 +80,7 @@ func _run() -> void:
 	check(microwave.warm and not microwave.powered, "ten seconds of cooking warms nuggets")
 	microwave.interact(p1)
 	microwave.interact(p1)
-	check(p1.health == 60.0 and microwave.contents == 2, "warm nugget restores fifty HP")
+	check(p1.health == minf(p1.max_health, 60.0) and microwave.contents == 2, "warm nugget restores up to fifty HP")
 	var plant_fragile: GameplayWorldItem = room.get_node("WorldItems/Plant")
 	plant_fragile.global_position = Vector2(660, 498 - plant_fragile.support_half_height)
 	plant_fragile._break_from_throw()
@@ -110,7 +110,7 @@ func _run() -> void:
 	await create_timer(0.95).timeout
 	check(not p2.health_component.is_invulnerable(),
 		"throw target has no fire-refreshed invulnerability at test start")
-	blocker.hit_size = Vector2(400, 400)
+	blocker.hit_size = Vector2(35, 32)  # 1120 px area / 70 = exactly 16 HP
 	blocker.global_position = Vector2(200, 450)
 	blocker.thrower_index = 1
 	blocker.flight_velocity = Vector2(100, 0)
@@ -121,7 +121,7 @@ func _run() -> void:
 	p2.velocity = Vector2.ZERO
 	var before_throw_hit := p2.health_component.hp
 	blocker._step_flight(0.016)
-	check(p2.health_component.hp == before_throw_hit - 16, "400 by 400 thrown item deals sixteen player damage")
+	check(p2.health_component.hp == before_throw_hit - 16, "35 by 32 thrown item deals area / 70 = sixteen player damage")
 	var ac: GameplayAppliance = room.get_node("Appliances/ACDevice")
 	ac.ignite()
 	p1.global_position = ac.global_position + Vector2(0, 8)

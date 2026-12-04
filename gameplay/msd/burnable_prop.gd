@@ -17,7 +17,8 @@ signal fuel_placement_changed
 
 var thrower_index: int = -1
 var _hit_players: Array[int] = []
-var damage_divisor = 100.0
+## Design: thrown-item damage = item box area / this divisor (20x20 = 5 HP).
+@export var damage_divisor: float = 70.0
 
 var carried_by: GameplayPlayer = null
 var flying: bool = false
