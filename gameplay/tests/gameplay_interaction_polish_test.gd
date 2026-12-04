@@ -23,6 +23,20 @@ func _run() -> void:
 	var fridge: GameplayAppliance = arena.get_node("Appliances/FridgeDevice")
 	check(p1.tint.b > p1.tint.g and p1.tint.g > p1.tint.r, "P1 HUD/FX uses blue palette matching blue Art Team character")
 	check(p2.tint.r > p2.tint.b and p2.tint.r > p2.tint.g, "P2 uses contrasting red palette")
+	var p1_bar: ProgressBar = hud.get_node("HealthBars/P1/Content/Bar")
+	var p2_bar: ProgressBar = hud.get_node("HealthBars/P2/Content/Bar")
+	var p2_character: Label = hud.get_node("HealthBars/P2/Content/Header/Character")
+	var p2_hp: Label = hud.get_node("HealthBars/P2/Content/Header/HP")
+	var hud_center := root.get_visible_rect().size.x * 0.5
+	check(p1_bar.get_global_rect().end.x < hud_center and p2_bar.get_global_rect().position.x > hud_center,
+		"Living Room positions P1 on the left and P2 on the right")
+	p2.set_character_kind("werewolf")
+	p2.health_component.take_damage(5)
+	check(p2_character.text == "P2  Werewolf" and p2_bar.max_value == p2.health_component.max_hp
+		and p2_bar.value == p2.health_component.max_hp - 5
+		and p2_hp.text == "%d / %d HP" % [p2.health_component.hp, p2.health_component.max_hp],
+		"Living Room updates the selected character and actual HP")
+	p2.set_character_kind("mage")
 	check("PROTOTYPE" in (hud.get_node("Subtitle") as Label).text, "compact HUD still identifies the unfinished prototype")
 	check("P1 F" in (hud.get_node("SparkStatus") as Label).text, "Spark status identifies P1 button")
 	for node_name in ["Controls", "ControlsExtraP1", "ControlsP2", "ControlsExtraP2"]:

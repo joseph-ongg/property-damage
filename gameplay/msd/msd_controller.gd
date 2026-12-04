@@ -23,6 +23,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() != "headless":
 		get_window().content_scale_size = Vector2i(960, 540)
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	$HUD/HealthBars.bind_players($Player1, $Player2)
 	$Player1.sparked.connect(_on_sparked)
 	$Player2.sparked.connect(_on_sparked)
 	$Player1.interact_pressed.connect(_on_interact)

@@ -207,17 +207,19 @@ func _on_fighter_died(loser_index: int) -> void:
     _show_result(winner)
 
 func _show_fight_hud() -> void:
-    var row := HBoxContainer.new()
-    row.name = "FightHUD"
-    row.position = Vector2(22, 8)
-    screen.add_child(row)
-    var line := _label("", row, 15)
+    var round_text := "Round %d  •  P1 %d–%d P2" % [round_number, scores[1], scores[2]]
+    var line := _label(round_text, screen, 14)
     line.name = "FightStatus"
+    line.position = Vector2(326, 66)
+    line.size = Vector2(308, 21)
+    line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    line.add_theme_color_override("font_outline_color", Color(0.035, 0.05, 0.08))
+    line.add_theme_constant_override("outline_size", 4)
     var quit_button := Button.new()
     quit_button.name = "QuitToMaps"
     quit_button.text = "Return to maps"
-    quit_button.position = Vector2(770, 4)
-    quit_button.size = Vector2(167, 34)
+    quit_button.position = Vector2(399, 90)
+    quit_button.size = Vector2(162, 29)
     quit_button.focus_mode = Control.FOCUS_NONE
     screen.add_child(quit_button)
     quit_button.pressed.connect(_back_to_maps)
@@ -227,23 +229,6 @@ func _show_fight_hud() -> void:
         instruction.position = Vector2(22, 515)
         instruction.add_theme_font_size_override("font_size", 13)
         screen.add_child(instruction)
-    _refresh_health()
-
-func _refresh_health() -> void:
-    if screen_mode != "fight" or not is_instance_valid(arena):
-        return
-    var label := screen.get_node_or_null("FightHUD/FightStatus") as Label
-    if label == null:
-        return
-    var p1 := arena.get_node("Player1") as GameplayPlayer
-    var p2 := arena.get_node("Player2") as GameplayPlayer
-    label.text = "Property Damage | R%d | P1 %d/%d HP (%d win)  vs  P2 %d/%d HP (%d win)" % [
-        round_number,
-        p1.health_component.hp, p1.health_component.max_hp, scores[1],
-        p2.health_component.hp, p2.health_component.max_hp, scores[2]]
-
-func _process(_delta: float) -> void:
-    _refresh_health()
 
 func _show_result(winner: int) -> void:
     # This is a round result only. There is NO automatic match winner.

@@ -27,12 +27,11 @@ func _ready() -> void:
         player.health_component.invulnerable_time = 0.24
         player.magic_attacked.connect(_on_magic_attack)
         player.health_component.died.connect(_on_player_died.bind(player_index))
-        player.health_component.changed.connect(_on_health_display_changed)
         # The shared GameplayPlayer now owns Eva's single FireHazard and
         # FallDamage. Never attach a duplicate sensor or second DoT callback.
         _initial_player_positions[player_index] = player.global_position
         _initialize_optional_legacy_health(player)
-    _update_health_display()
+    $HUD/HealthBars.bind_players($Player1, $Player2)
 
 
 func _on_magic_attack(_player_index: int, player: GameplayPlayer) -> void:
@@ -59,23 +58,6 @@ func _on_player_died(loser_index: int) -> void:
         status.text = "P%d WINS ROUND • awaiting match-controller handoff" % winner_index
     player_defeated.emit(loser_index, winner_index)
 
-
-
-## Minimal stand-alone HUD for Garden playtests, not Angela's shared
-## match/win-screen UI. The HP values always come from Eva's Health.
-func _on_health_display_changed(_hp: int, _max_hp: int) -> void:
-    _update_health_display()
-
-
-func _update_health_display() -> void:
-    var label := get_node_or_null("HUD/PlayerHealth") as Label
-    if label == null:
-        return
-    var p1 := $Player1 as GameplayPlayer
-    var p2 := $Player2 as GameplayPlayer
-    label.text = "P1  %d / %d HP     P2  %d / %d HP" % [
-        p1.health_component.hp, p1.health_component.max_hp,
-        p2.health_component.hp, p2.health_component.max_hp]
 
 
 ## Single, reusable scene contract for Angela to call at the start of a
@@ -117,7 +99,6 @@ func prepare_new_round() -> void:
             player.health_component.hp, player.health_component.max_hp, player)
     _round_finished = false
     $GardenMechanics.round_active = true
-    _update_health_display()
 
 
 ## Eva player-owned fire and fall sensors are active in both approved arenas.

@@ -1,0 +1,114 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://gameplay/components/health_bars.gd" id="1_bars"]
+
+[sub_resource type="StyleBoxFlat" id="HealthPanel"]
+content_margin_left = 9.0
+content_margin_top = 4.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+bg_color = Color(0.052, 0.073, 0.105, 0.96)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="HealthTrack"]
+bg_color = Color(0.19, 0.24, 0.3, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="P1Fill"]
+bg_color = Color(0.41, 0.74, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="P2Fill"]
+bg_color = Color(1, 0.52, 0.4, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="HealthBars" type="HBoxContainer"]
+anchor_right = 1.0
+offset_left = 12.0
+offset_top = 68.0
+offset_right = -12.0
+offset_bottom = 109.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_bars")
+
+[node name="P1" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(298, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HealthPanel")
+
+[node name="Content" type="VBoxContainer" parent="P1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Header" type="HBoxContainer" parent="P1/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Character" type="Label" parent="P1/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+
+[node name="HP" type="Label" parent="P1/Content/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="Bar" type="ProgressBar" parent="P1/Content"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("HealthTrack")
+theme_override_styles/fill = SubResource("P1Fill")
+
+[node name="Gap" type="Control" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="P2" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(298, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HealthPanel")
+
+[node name="Content" type="VBoxContainer" parent="P2"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Header" type="HBoxContainer" parent="P2/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Character" type="Label" parent="P2/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+
+[node name="HP" type="Label" parent="P2/Content/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="Bar" type="ProgressBar" parent="P2/Content"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("HealthTrack")
+theme_override_styles/fill = SubResource("P2Fill")
