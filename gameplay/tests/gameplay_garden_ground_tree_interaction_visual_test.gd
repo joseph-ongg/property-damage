@@ -96,6 +96,19 @@ func _run() -> void:
     await frames(4)
     check(mechanics.apples_dropped > count,
         "Original Art bird still drops playable placeholder apple")
+    var p2:=stage.get_node("Player2") as GameplayPlayer
+    for player: GameplayPlayer in [p1, p2]:
+        var spawn:=player._spawn
+        var hp_before:=player.health_component.hp
+        var edge_x:=25.0 if player.player_index == 1 else 935.0
+        player.global_position=Vector2(edge_x,455)
+        player.velocity=Vector2.ZERO
+        await frames(45)
+        check(player.is_on_floor() and absf(player.global_position.x - spawn.x) < 1.0,
+            "P%d returns to their spawn after falling off the Garden" % player.player_index)
+        check(player.out_of_bounds_damage > 0
+            and player.health_component.hp == hp_before - player.out_of_bounds_damage,
+            "P%d takes the configured fall damage once" % player.player_index)
     stage.queue_free()
     await frames(2)
     print("GARDEN_GROUND_TREE_INTERACTION_SUMMARY failures=",failures.size())
