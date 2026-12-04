@@ -48,7 +48,7 @@ func _run() -> void:
     p2.health_component._invuln_left = 0.7
     _shoot(arena,p1)
     await _frames(1)
-    check(p2.health_component.hp == 120,
+    check(p2.health_component.hp == p2.health_component.max_hp,
         "Eva invulnerability rejects an actual projectile hit")
     check(is_equal_approx(float(gm._fractional_damage_by_player[1]),0.0),
         "Rejected hit must not advance 0.5 HP attack-fraction accumulator")
@@ -56,7 +56,7 @@ func _run() -> void:
     p2.health_component._process(1.0)
     _shoot(arena,p1)
     await _frames(1)
-    check(p2.health_component.hp == 110,
+    check(p2.health_component.hp == p2.health_component.max_hp - 10,
         "First accepted 10.5 HP attack applies 10 integer HP")
     check(is_equal_approx(float(gm._fractional_damage_by_player[1]),0.5),
         "Only accepted attacks earn the banked 0.5 HP fraction")
@@ -64,7 +64,7 @@ func _run() -> void:
     p2.health_component._process(1.0)
     _shoot(arena,p1)
     await _frames(1)
-    check(p2.health_component.hp == 99,
+    check(p2.health_component.hp == p2.health_component.max_hp - 21,
         "Second accepted 10.5 HP attack applies 11 (total 21 HP)")
     check(is_equal_approx(float(gm._fractional_damage_by_player[1]),0.0),
         "The two accepted attacks leave no leftover fraction")

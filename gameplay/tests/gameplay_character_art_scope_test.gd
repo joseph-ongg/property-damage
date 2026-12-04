@@ -20,9 +20,9 @@ func _run() -> void:
     var stage := Node2D.new()
     root.add_child(stage)
     var cases := [
-        {"kind":"mage","hp":120,"move":1.0},
-        {"kind":"ninja","hp":100,"move":1.2},
-        {"kind":"werewolf","hp":160,"move":0.85},
+        {"kind":"mage","hp":50,"move":1.0},
+        {"kind":"ninja","hp":30,"move":1.2},
+        {"kind":"werewolf","hp":70,"move":0.85},
     ]
     var players: Array[GameplayPlayer] = []
     for data in cases:
@@ -71,11 +71,11 @@ func _run() -> void:
         "Werewolf reacts with actual Art Team damage frame")
 
     ninja.set_character_kind("werewolf")
-    check(ninja.health_component.max_hp == 160 and ninja.health_component.hp == 160
+    check(ninja.health_component.max_hp == 70 and ninja.health_component.hp == 70
         and is_equal_approx(ninja.motor.speed, 245.0 * 0.85),
         "future Angela selection can change kind using a single Gameplay API")
     ninja.set_character_kind("mage")
-    check(ninja.health_component.max_hp == 120 and is_equal_approx(ninja.motor.speed, 245.0)
+    check(ninja.health_component.max_hp == 50 and is_equal_approx(ninja.motor.speed, 245.0)
         and is_equal_approx(ninja.motor.jump_speed, 460.0),
         "switching back to Mage restores speed and jump without stacked modifiers")
     check(ninja.sprite.texture == load("res://gameplay/art/mage_2.png"),

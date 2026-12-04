@@ -111,14 +111,14 @@ func _run() -> void:
     room.add_child(obstacle)
     await frames(4)
     await attack()
-    check(p2.health_component.hp == 120, "Solid object blocks player damage")
+    check(p2.health_component.hp == p2.health_component.max_hp, "Solid object blocks player damage")
     check(room.status_text.text.find("PLAYER 2") == -1, "No false PvP hit reported behind obstacle")
 
     obstacle.queue_free()
     await frames(4)
     p1._magic_cooldown = 0.0
     await attack()
-    check(p2.health_component.hp == 110, "Unobstructed real G key hits player for Design's 10 HP")
+    check(p2.health_component.hp == p2.health_component.max_hp - 10, "Unobstructed real G key hits player for Design's 10 HP")
     check(room.status_text.text.contains("PLAYER 2"), "Native Living Room status display still handles impact signal")
     check(not app.round_over, "Non-lethal player attack never ends the playtest round")
     app.queue_free()

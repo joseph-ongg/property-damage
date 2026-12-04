@@ -55,9 +55,9 @@ func _run() -> void:
     check(is_equal_approx(p1.attack_damage,10.5) and is_equal_approx(p2.attack_damage,10.0),
         "Only the destroying player receives Design +5% bonus")
     await physical_attack()
-    check(p2.health_component.hp == 110, "First scaled player hit applies 10 HP")
+    check(p2.health_component.hp == p2.health_component.max_hp - 10, "First scaled player hit applies 10 HP")
     await physical_attack()
-    check(p2.health_component.hp == 99,
+    check(p2.health_component.hp == p2.health_component.max_hp - 21,
         "Second scaled player hit applies 11 HP with carried half damage")
     check(not app.round_over, "Damage multiplier does not invent a match or KO")
     app.queue_free()

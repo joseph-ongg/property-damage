@@ -55,7 +55,7 @@ script = ExtResource("10_fall")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("9_health")
-max_hp = 120
+max_hp = 50
 
 [node name="NameTag" type="Label" parent="."]
 offset_left = -12.0

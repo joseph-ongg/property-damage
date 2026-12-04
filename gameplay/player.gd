@@ -26,7 +26,7 @@ const NINJA_VISUALS: GameplayCharacterVisualSet = preload(
 	"res://gameplay/characters/ninja_visuals.tres")
 const WEREWOLF_VISUALS: GameplayCharacterVisualSet = preload(
 	"res://gameplay/characters/werewolf_visuals.tres")
-const CHARACTER_HP := {"mage": 30, "ninja": 25, "werewolf": 40}
+const CHARACTER_HP := {"mage": 50, "ninja": 30, "werewolf": 70}
 const CHARACTER_MOVE := {"mage": 1.0, "ninja": 1.2, "werewolf": 0.85}
 
 signal sparked(player_index: int, target: Vector2, accepted: bool)
@@ -54,6 +54,8 @@ signal landed
 ## Buffer an attack pressed during its rate limit; do not discard the tap.
 ## One slot prevents accidental auto-repeat and still honors 0.32s fire cadence.
 @export_range(0.05, 0.5, 0.01) var attack_buffer_seconds: float = 0.36
+## Design: fire HP lost each second while burning (25 HP over the 5 s burn).
+@export var fire_damage_per_tick: int = 5
 ## Orange tint shown while burning when the character has no on-fire sprite.
 @export var burning_tint: Color = Color(1.0, 0.55, 0.25)
 @export var platform_drop_enabled: bool = false  # Austin a529274: 可选的单向平台下穿。 / Optional one-way platform drop-through, adapted from Austin a529274.
@@ -85,8 +87,8 @@ var _ko_animation: Tween
 var _dash_was_active: bool = false
 var _magic_cooldown: float = 0.0
 var _attack_buffer_left: float = 0.0
-var max_health: float = 100.0
-var health: float = 100.0
+var max_health: float = 50.0
+var health: float = 50.0
 var attack_damage: float = 10.0
 var destroyed_objects: int = 0
 
@@ -114,7 +116,7 @@ func _ready() -> void:
 	health_component.damaged.connect(_on_character_hurt)
 	health_component.changed.connect(_sync_austin_health_compat)
 	# Eva's individual fire and landing sensors share one authoritative Health.
-	# 20 HP / 10 seconds means 1 HP per 0.5 seconds when standing in fire.
+	# Design: fire burns 25 HP over 5 seconds = 5 HP every 1 second.
 	hazard.enabled = true
 	hazard.damage_interval = 1.0
 	hazard.touched_fire.connect(_on_fire_contact)
@@ -166,7 +168,7 @@ func _sync_austin_health_compat(new_hp: int, new_max_hp: int) -> void:
 
 
 func _on_fire_contact() -> void:
-	health_component.take_damage(5, true)
+	health_component.take_damage(fire_damage_per_tick, true)
 
 
 func _on_hard_landing(damage: int) -> void:

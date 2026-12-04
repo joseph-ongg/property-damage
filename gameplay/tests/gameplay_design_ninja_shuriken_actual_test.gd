@@ -54,9 +54,9 @@ func _run() -> void:
         var p2 := shell.arena.get_node("Player2") as GameplayPlayer
         check(p1.character_kind=="ninja" and p2.character_kind=="ninja",
             tag + " both selected Ninja, not Wizard")
-        check(p1.health_component.max_hp==100 and p2.health_component.max_hp==100
+        check(p1.health_component.max_hp==30 and p2.health_component.max_hp==30
             and p1.motor.jump_speed > p1._base_motor_jump_speed,
-            tag + " Design 100HP, higher jump")
+            tag + " Design 30HP, higher jump")
         if tag=="garden":
             p1.global_position=Vector2(710,455)
             p2.global_position=Vector2(800,455)
