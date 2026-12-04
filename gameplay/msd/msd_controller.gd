@@ -433,7 +433,7 @@ func _on_interact(player_index: int, player: GameplayPlayer) -> void:
 				# An opened fridge isn't a powered-on appliance. Match the prompt's
 				# OPEN/CLOSE language; other devices retain ON/OFF semantics.
 				var state := ("OPEN" if appliance.switched_on else "CLOSED") if appliance.device == GameplayAppliance.Device.FRIDGE else ("ON" if appliance.switched_on else "OFF")
-				_show_status("P%d  •  %s %s (PROTOTYPE)" % [player_index, appliance.device_name(), state])
+				_show_status("P%d  •  %s %s" % [player_index, appliance.device_name(), state])
 
 
 func _show_status(message: String) -> void:

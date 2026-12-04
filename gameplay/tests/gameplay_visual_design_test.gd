@@ -41,7 +41,7 @@ func _run() -> void:
 		check(player.get_node("NameTag").offset_bottom < -41.0, id + " name is positioned above the hat")
 		check(player.get_node("JumpCharges").offset_bottom < player.get_node("NameTag").offset_top, id + " double-jump markers are not over the name")
 
-	for label_name in ["Title", "Subtitle", "SystemHint", "StatusHeading", "SparkStatus", "P1Tag", "Controls", "ControlsExtraP1", "P2Tag", "ControlsP2", "ControlsExtraP2"]:
+	for label_name in ["Title", "SystemHint", "StatusHeading", "SparkStatus", "P1Tag", "Controls", "ControlsExtraP1", "P2Tag", "ControlsP2", "ControlsExtraP2"]:
 		var label: Label = hud.get_node(label_name)
 		var font: Font = label.get_theme_font("font")
 		var fontsize: int = label.get_theme_font_size("font_size")

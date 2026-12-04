@@ -330,7 +330,7 @@ script = ExtResource("12_conditions")
 offset_left = 12.0
 offset_top = 12.0
 offset_right = 277.0
-offset_bottom = 63.0
+offset_bottom = 47.0
 mouse_filter = 2
 color = Color(0.052, 0.073, 0.105, 0.93)
 
@@ -351,15 +351,6 @@ theme_override_colors/font_color = Color(0.97, 0.91, 0.76, 1)
 theme_override_font_sizes/font_size = 20
 text = "PROPERTY DAMAGE"
 
-[node name="Subtitle" type="Label" parent="HUD" unique_id=1169150549]
-offset_left = 23.0
-offset_top = 43.0
-offset_right = 269.0
-offset_bottom = 58.0
-theme_override_colors/font_color = Color(0.72, 0.84, 0.87, 1)
-theme_override_font_sizes/font_size = 10
-text = "LOCAL CO-OP  /  PROTOTYPE"
-
 [node name="SystemHint" type="Label" parent="HUD" unique_id=932814509]
 offset_left = 304.0
 offset_top = 28.0
@@ -371,6 +362,7 @@ text = "P / ESC  PAUSE     R  RESTART"
 horizontal_alignment = 1
 
 [node name="StatusBack" type="ColorRect" parent="HUD" unique_id=755978451]
+visible = false
 offset_left = 558.0
 offset_top = 12.0
 offset_right = 948.0
@@ -379,6 +371,7 @@ mouse_filter = 2
 color = Color(0.052, 0.073, 0.105, 0.91)
 
 [node name="StatusAccent" type="ColorRect" parent="HUD" unique_id=1811399892]
+visible = false
 offset_left = 558.0
 offset_top = 12.0
 offset_right = 948.0
@@ -387,6 +380,7 @@ mouse_filter = 2
 color = Color(0.95, 0.69, 0.41, 0.94)
 
 [node name="StatusHeading" type="Label" parent="HUD" unique_id=1900027480]
+visible = false
 offset_left = 570.0
 offset_top = 18.0
 offset_right = 941.0
@@ -396,6 +390,7 @@ theme_override_font_sizes/font_size = 10
 text = "GAMEPLAY EVENTS"
 
 [node name="SparkStatus" type="Label" parent="HUD" unique_id=1956576303]
+visible = false
 offset_left = 570.0
 offset_top = 36.0
 offset_right = 941.0
@@ -579,5 +574,5 @@ offset_right = 679.0
 offset_bottom = 357.0
 theme_override_colors/font_color = Color(0.7, 0.78, 0.83, 1)
 theme_override_font_sizes/font_size = 11
-text = "LOCAL CO-OP  /  GAMEPLAY PLAYTEST"
+text = "PROPERTY DAMAGE"
 horizontal_alignment = 1

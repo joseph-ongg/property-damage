@@ -38,7 +38,7 @@ func _run() -> void:
 	check(grid is GameplayEthanMaterialGrid and grid.get_script().resource_path == "res://gameplay/integration/ethan_material_grid.gd", "default arena runs the Ethan storage algorithm with Gameplay-scoped integration")
 	check(arena.has_node("FireVisuals") and not arena.has_node("DemoFireGrid"), "visual overlay no longer owns a duplicate burning store")
 	check(arena.get_node("HUD/Title").text == "PROPERTY DAMAGE", "official title replaces invented quest name")
-	check(arena.get_node("HUD/Subtitle").text.contains("PROTOTYPE"), "demo explicitly labeled prototype")
+	check(not arena.has_node("HUD/Subtitle"), "prototype subtitle removed from the HUD")
 	var playtest_hud: CanvasLayer = arena.get_node("HUD")
 	check(playtest_hud.has_node("SparkStatus") and playtest_hud.has_node("Controls") and playtest_hud.has_node("ControlsP2") and playtest_hud.has_node("SystemHint") and not playtest_hud.has_node("Quest") and not playtest_hud.has_node("Score"), "playtest HUD prioritizes separate P1/P2 controls and real Simulation feedback, not invented objectives")
 	check(not arena.has_node("Braziers") and not arena.has_node("Shards") and not arena.has_node("VictoryOverlay"), "unapproved quest and win conditions absent")
