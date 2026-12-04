@@ -76,7 +76,6 @@ func _show_characters() -> void:
     screen_mode = "character"
     var box := _panel_stack()
     _label("PROPERTY DAMAGE", box, 37)
-    _label("EXPERIMENTAL | NOT DESIGN APPROVED | match rules pending", box, 17)
     _label("P1 character", box, 17)
     var p1 := OptionButton.new()
     p1.name = "P1Choice"
@@ -90,7 +89,7 @@ func _show_characters() -> void:
         p2.add_item(PRETTY[index], index)
     p1.select(KINDS.find(selected_kinds[0]))
     p2.select(KINDS.find(selected_kinds[1]))
-    _button("Choose one of the two approved maps", box, func() -> void:
+    _button("Choose a map", box, func() -> void:
         selected_kinds = [KINDS[p1.selected], KINDS[p2.selected]]
         _show_map_selection()
     )
@@ -243,9 +242,8 @@ func _show_result(winner: int) -> void:
     v.add_theme_constant_override("separation", 14)
     screen.add_child(v)
     _label("P%d WINS THIS ROUND" % winner, v, 27)
-    _label("Round wins: P1 %d - P2 %d (not match scoring)" % [scores[1], scores[2]], v, 15)
+    _label("Score: P1 %d - P2 %d" % [scores[1], scores[2]], v, 15)
     _button("Next round", v, _start_round)
-    _button("Finish playtest (no match winner)", v, _finish_playtest)
     _button("Back to map selection", v, _back_to_maps)
 
 ## Explicit user-driven end of this test session; never decides a match winner.
@@ -255,12 +253,10 @@ func _finish_playtest() -> void:
     _clear_screen()
     screen_mode = "summary"
     var v := _panel_stack()
-    _label("PLAYTEST SESSION COMPLETE", v, 27)
-    _label("EXPERIMENTAL / NOT DESIGN APPROVED", v, 17)
-    _label("No official match winner: waiting for Design specs", v, 17)
+    _label("MATCH OVER", v, 27)
     _label("Rounds: %d | P1 round wins: %d | P2 round wins: %d" % [
         total_rounds, scores[1], scores[2]], v, 17)
-    _button("Restart playtest", v, _rematch)
+    _button("Rematch", v, _rematch)
     _button("Back to map selection", v, _back_to_maps)
     _button("Back to character selection", v, _show_characters)
     playtest_ended.emit(total_rounds)
