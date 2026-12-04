@@ -205,5 +205,160 @@
     "exports": [
       "garden_hose_full_0.png"
     ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "Ninja_front.piskel",
+    "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+    "source_sha256": "3a2f74dd83e692301bbc8654b5e9c6bf7878d251e00a356828547fb020ae573d",
+    "frame_count": 1,
+    "frame_size": [
+      32,
+      32
+    ],
+    "fps": 12,
+    "exports": [
+      "ninja_front_0.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "Wolf_dead.piskel",
+    "source_archive": "drive-download-20261203T021220Z-1-001.zip",
+    "source_sha256": "083b336862b042c9345259a5cd7b829d64b058f78bc9f848990aa5667f7c6b3d",
+    "frame_count": 1,
+    "frame_size": [
+      32,
+      32
+    ],
+    "fps": 7,
+    "exports": [
+      "wolf_dead_0.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "Regular MC.piskel",
+    "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+    "source_sha256": "a5662d3950cd2014fea87d52dfe456bf881c0dad4d872c43c9276aedd0bd40b9",
+    "frame_count": 1,
+    "frame_size": [
+      32,
+      32
+    ],
+    "fps": 12,
+    "exports": [
+      "mage_idle_0.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "Damage MC.piskel",
+    "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+    "source_sha256": "b59d1468d44f73182425a06a53564823f9b8c178d00fe4fc6000815c990996c2",
+    "frame_count": 1,
+    "frame_size": [
+      32,
+      32
+    ],
+    "fps": 12,
+    "exports": [
+      "mage_damage_0.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "Hit MC.piskel",
+    "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+    "source_sha256": "b64580e3dffec7ff7fa49abe30f59c7673b2a8d29bdfdb6004ffcacf3a49a95b",
+    "frame_count": 3,
+    "frame_size": [
+      32,
+      32
+    ],
+    "fps": 12,
+    "exports": [
+      "mage_hit_0.png",
+      "mage_hit_1.png",
+      "mage_hit_2.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "Dead sprite.piskel",
+    "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+    "source_sha256": "b64580e3dffec7ff7fa49abe30f59c7673b2a8d29bdfdb6004ffcacf3a49a95b",
+    "frame_count": 3,
+    "frame_size": [
+      32,
+      32
+    ],
+    "fps": 12,
+    "exports": [
+      "mage_death_0.png",
+      "mage_death_1.png",
+      "mage_death_2.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "burning.piskel",
+    "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+    "source_sha256": "de6d9f61a8ef0a19887db76c6db8e8f5f819212142edab088a8668f69d665a61",
+    "frame_count": 1,
+    "frame_size": [
+      32,
+      32
+    ],
+    "fps": 12,
+    "exports": [
+      "mage_burning_0.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "fire.piskel",
+    "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+    "source_sha256": "e2c0bd31341f537e353be1906c76a496f6e787ea53bf031dc7178fbe3a643586",
+    "frame_count": 1,
+    "frame_size": [
+      32,
+      32
+    ],
+    "fps": 12,
+    "exports": [
+      "fire_0.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "Living room map.piskel",
+    "original_drive_url": "https://drive.google.com/drive/folders/1-bNX0VyVeyccPiMAJbUSJDj4b6Q0kjnJ",
+    "source_sha256": "936dc92f9948e5be2a4fb8a14dbafd1e52f909d4cebc4c615d5520b3cadf18ca",
+    "frame_count": 1,
+    "frame_size": [
+      575,
+      417
+    ],
+    "fps": 12,
+    "exports": [
+      "living_room_map.png"
+    ]
+  },
+  {
+    "derived_regions": {},
+    "original_name": "garden w_sky.piskel",
+    "source_archive": "drive-download-20261203T021220Z-1-001.zip",
+    "source_sha256": "9531f85a27cf76ab926e593966356b97090c7cc5f1b0aeb8a4a81ebe34688d5b",
+    "frame_count": 1,
+    "frame_size": [
+      960,
+      540
+    ],
+    "fps": 12,
+    "exports": [
+      "garden_with_sky_0.png",
+      "garden_sky.png"
+    ]
   }
 ]

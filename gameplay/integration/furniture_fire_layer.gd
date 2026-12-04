@@ -3,6 +3,7 @@ extends Node
 
 signal object_damaged(object_id: String, hp_left: float)
 signal object_destroyed(object_id: String)
+signal bookshelf_scorched
 
 @export var destroy_on_burn: bool = true  # tests may turn this off
 @export var default_hp: float = 3.0
@@ -12,6 +13,7 @@ const FLOOR_ROW := 29  # rows 29-31 are the shared wood floor, never part of an 
 var _cells: Dictionary = {}    # Vector2i -> object id
 var _objects: Dictionary = {}  # id -> {"cells": Array[Vector2i], "hp": float, "destroyed": bool}
 var _grid: MaterialGrid
+var _bookshelf_scorched := false
 
 const ITEM_HP := {
 	"COMPUTER": 7.0, "AC": 10.0, "FAN": 10.0, "CLOCK": 5.0, "PAINTING": 3.0,
@@ -65,7 +67,7 @@ func _ready() -> void:
 	var fridge := room.get_node_or_null("Appliances/FridgeDevice") as GameplayAppliance
 	if fridge != null:
 		# max_row 29: floor row 29 is where players aim from the ground.
-		register_world_rect(_world_rect(fridge, GameplayAppliance.FRIDGE_RENDER_RECT), "FRIDGE", 29)
+		register_world_rect(_world_rect(fridge, GameplayAppliance.FRIDGE_STACK_RECT), "FRIDGE", 29)
 	var ac := room.get_node_or_null("Appliances/ACDevice") as GameplayAppliance
 	if ac != null:
 		register_world_rect(_world_rect(ac, GameplayAppliance.AC_RENDER_RECT), "AC")
@@ -136,6 +138,9 @@ func _physics_process(delta: float) -> void:
 		var obj: Dictionary = _objects[id]
 		if obj.destroyed or not _any_burning(obj.cells):
 			continue
+		if id == "BOOKSHELF" and not _bookshelf_scorched:
+			_bookshelf_scorched = true
+			bookshelf_scorched.emit()
 		obj.hp = maxf(0.0, obj.hp - damage_per_second * delta)
 		object_damaged.emit(id, obj.hp)
 		if obj.hp <= 0.0:

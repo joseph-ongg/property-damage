@@ -512,7 +512,10 @@ func _on_object_destroyed(id: String) -> void:
 	if platform != null:
 		platform.set_deferred("collision_layer", 0)
 	if APPLIANCE_FOR.has(id):
-		($Appliances.get_node(APPLIANCE_FOR[id]) as GameplayAppliance).vanish()
+		var appliance := $Appliances.get_node(APPLIANCE_FOR[id]) as GameplayAppliance
+		# The monitor has no support once the table burns through.
+		var furniture := $MaterialGrid/FurnitureFireLayer as GameplayFurnitureFireLayer
+		appliance.vanish(id != "COMPUTER" or not furniture.is_destroyed("TABLE"))
 	if id == "TABLE":  # everything sitting on it goes with it
 		for n in ["FanDevice", "ComputerDevice"]:
 			($Appliances.get_node(n) as GameplayAppliance).vanish()

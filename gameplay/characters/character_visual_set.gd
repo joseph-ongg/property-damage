@@ -15,6 +15,8 @@ extends Resource
 @export var hurt_frames: Array[Texture2D] = []
 @export var burn_frames: Array[Texture2D] = []
 @export var dead_texture: Texture2D
+@export var dead_frames: Array[Texture2D] = []
+@export_range(1.0, 24.0, 0.5) var dead_fps: float = 12.0
 @export_range(1.0, 24.0, 0.5) var action_fps: float = 12.0
 @export_range(1.0, 24.0, 0.5) var hurt_fps: float = 12.0
 @export_range(0.5, 24.0, 0.5) var burn_fps: float = 2.0

@@ -91,6 +91,8 @@ box((23,200,61,226),'#b87570')
 box((15,224,72,246),'#ae756b')
 box((17,242,69,250),'#443843')
 box((31,208,42,219),'#dca47f')
+# Save the exposed wall and floor before baking the intact furniture.
+clean_wall = im.copy()
 # Table platform's actual collision surface is y=405 in world space.
 # Keep the visible tabletop at y=404..410 instead of five pixels too low.
 box((186,202,300,210),'#443b42')
@@ -191,6 +193,16 @@ for left,right in ((18,71),(75,166),(185,301),(363,416)):
 # inside the trim instead of stretching pixel art.
 line((9,243,471,243),'#3b434d')
 line((9,244,471,244),'#9c8570')
+clean_draw = ImageDraw.Draw(clean_wall)
+clean_draw.line((9,243,471,243),fill='#3b434d')
+clean_draw.line((9,244,471,244),fill='#9c8570')
+for filename, bounds in [
+    ('table_wall.png', (182, 202, 303, 253)),
+    ('bookshelf_wall.png', (72, 169, 172, 253)),
+]:
+    patch = clean_wall.crop(bounds)
+    patch.resize((patch.width * 2, patch.height * 2), Image.Resampling.NEAREST).save(
+        D / 'burnt' / filename, optimize=True)
 
 # Build separate transparent *depth layers* rather than baking all light
 # into the same opaque room. This leaves collision, players and interface

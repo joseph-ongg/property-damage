@@ -17,7 +17,7 @@ Slack's Gameplay Subteam meeting on October 20, 2026 assigned **"Add platforms â
 | `WallShelfCenter` | (540,270) | 112 | 264 | Teal-toned wood wall bookshelf |
 | `WallShelfRight` | (846,287) | 96 | 281 | Dark walnut wall bookshelf |
 
-Every platform is a **one-way** `StaticBody2D`, collision **layer 1**, collision mask **0**. Players remain on layer 2 with mask 1, so the two players still pass through each other. Passing from the side or below is allowed; players and thrown books can rest on the top. Down+Jump still drops through these one-way bodies. Geometry is registered to the art surface, not a solid full-furniture block.
+Every platform is a **one-way** `StaticBody2D`, collision **layer 1**, collision mask **0**. Players remain on layer 2 with mask 1, so the two players still pass through each other. Passing from the side or below is allowed; players and thrown books can rest on the top. P1 uses S and P2 uses Down to drop through these platforms. Geometry follows the art surface.
 
 ## Reusable prefab and team boundaries
 

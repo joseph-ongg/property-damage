@@ -23,6 +23,7 @@ func _run() -> void:
 	var grid: MaterialGrid = room.get_node("MaterialGrid")
 	var bridge: GameplayFireBridge = room.get_node("FireBridge")
 	var fridge: GameplayAppliance = room.get_node("Appliances/FridgeDevice")
+	var microwave: GameplayWorldItem = room.get_node("WorldItems/Microwave")
 	var ac: GameplayAppliance = room.get_node("Appliances/ACDevice")
 	var monitor: GameplayAppliance = room.get_node("Appliances/ComputerDevice")
 	var platform: StaticBody2D = room.get_node("FridgeTop")
@@ -36,10 +37,16 @@ func _run() -> void:
 	var fridge_top := fridge.global_position.y + fridge_rect.position.y
 	var fridge_bottom := fridge_top + fridge_rect.size.y
 	var platform_top := platform.global_position.y - (platform_shape.shape as RectangleShape2D).size.y * 0.5
-	check(is_equal_approx(fridge_top, platform_top), "fridge image and physical platform begin at the same height")
+	var microwave_rect := GameplayWorldItem.MICROWAVE_RENDER_RECT
+	check(is_equal_approx(microwave.global_position.y + microwave_rect.end.y, fridge_top), "microwave art rests on the fridge")
+	check(is_equal_approx(fridge.global_position.y + GameplayAppliance.FRIDGE_STACK_RECT.position.y, platform_top), "stack collision begins at the platform")
 	check(is_equal_approx(fridge_bottom, 498.0), "fridge artwork ends at the real floor surface")
 	check(fridge_rect.size.x <= (platform_shape.shape as RectangleShape2D).size.x and (platform_shape.shape as RectangleShape2D).size.x <= fridge_rect.size.x + 8.0, "fridge platform width matches the Art Team image footprint")
 	check(absf(fridge_rect.size.x / fridge_rect.size.y - float(fridge_texture.get_width()) / float(fridge_texture.get_height())) < 0.02, "fridge art preserves source aspect ratio")
+	check(GameplayAppliance.BURNT_FRIDGE.get_size() == fridge_texture.get_size(), "clean and burnt fridge sprites share the fridge-only dimensions")
+	var microwave_texture := GameplayWorldItem.MICROWAVE_ART
+	check(absf(microwave_rect.size.x / microwave_rect.size.y - float(microwave_texture.get_width()) / float(microwave_texture.get_height())) < 0.02, "microwave art preserves source aspect ratio")
+	check(GameplayWorldItem.BURNT_MICROWAVE.get_size() == microwave_texture.get_size(), "clean and burnt microwave sprites share their own dimensions")
 	check(absf(ac_rect.size.x / ac_rect.size.y - float(ac_texture.get_width()) / float(ac_texture.get_height())) < 0.10, "air conditioner retains the Art Team's wide silhouette")
 	check(absf(monitor_rect.size.x / monitor_rect.size.y - float(monitor_texture.get_width()) / float(monitor_texture.get_height())) < 0.10, "monitor texture retains original proportions")
 	check(monitor.global_position.y + monitor_rect.end.y >= 410.0, "monitor stand visually meets the desk")

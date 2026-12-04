@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | Move / steer in air | `A` / `D` | Left / Right arrows |
 | Fixed-height first jump and double jump | `W` (press twice) | Up arrow (press twice) |
-| Drop through a one-way platform | `S` + `W` | Down + Up arrows |
+| Drop through a one-way platform | `S` | Down arrow |
 | Spark: attempt to ignite the cell ahead | `F` | `Enter` |
 | Ranged magic projectile (experimental) | `G` | `.` (period) |
 | Pick up / throw a throwable item | `C` | `,` (comma) |
@@ -26,7 +26,7 @@
 | Pause / resume | `P` or `Esc` | Shared |
 | Restart the currently played Gameplay scene when unpaused | `R` | Shared |
 
-Down+Jump only drops through one-way platforms; it does not jump from solid floors. Dash is disabled in the living-room playtest. The separate fantasy test scene uses `Q` and `/` for Dash. Available interactions appear contextually near nearby objects.
+The drop key works on one-way platforms. Dash is disabled in the living-room playtest. The separate fantasy test scene uses `Q` and `/` for Dash. Available interactions appear contextually near nearby objects.
 
 ## Implemented features
 
@@ -41,7 +41,7 @@ Down+Jump only drops through one-way platforms; it does not jump from solid floo
 ### Optional visual and interaction prototypes
 
 - Art-team-inspired pixel-art living room with clear platform edges, original uncropped Art-team Character design 736×736 blue/red mage stills and moving frames, scaled in Godot, split P1/P2 control panels, landing and Spark feedback, and nearby interaction prompts.
-- Books, the clock, painting, plushie, plant, food, and fan cable can be picked up and thrown. Fragile objects break on impact; thrown damage uses their pixel width × height / 10,000.
+- Books, the clock, painting, plushie, plant, food, and fan cable can be picked up and thrown. Thrown props use box collision against characters, cause recoil on both, and can damage one character per throw. Damage is the item box's pixel width × height / 70. Fragile objects break on impact.
 - Room objects share flammable, throwable, and fragile tags plus HP. Fire from the existing grid burns items for 1 HP every 3 seconds and self extinguishes after 10 seconds. Attacks remove 1 item HP each; the destroying player gains 5% of base attack damage.
 - Players have 100 HP. Grid fire deals 2 HP per second. Damageable objects block shots before the player behind them.
 - The fridge opens to reveal throwable healing food. Its existing top-mounted microwave holds three nuggets: open and eat for 20 HP, or hold Down and press Use to cook for 10 seconds, then eat for 50 HP. The fan cable plugs in automatically near the outlet, leaves the player's hand, and stays locked until unplugged with Use. The AC can disperse its fire when turned on. The bookshelf can be climbed; falling through the trashcan opening hurts and respawns a player after two seconds; broken plant shards hurt players who step on them.

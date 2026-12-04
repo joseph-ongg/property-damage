@@ -9,6 +9,7 @@ signal fuel_placement_changed
 
 @export_range(14.0, 70.0, 1.0) var spark_radius: float = 32.0
 @export var width: float = 31.0
+@export var support_half_height: float = 13.0
 @export var pickup_radius: float = 56.0
 @export var throw_speed: float = 340.0
 @export var throw_lift: float = -230.0
@@ -16,6 +17,7 @@ signal fuel_placement_changed
 
 var thrower_index: int = -1
 var _hit_players: Array[int] = []
+var damage_divisor = 100.0
 
 var carried_by: GameplayPlayer = null
 var flying: bool = false
@@ -140,12 +142,11 @@ func _settle(support: CollisionObject2D, momentum: float) -> void:
 
 
 func _bottom_support() -> Dictionary:
-	# The painted stack has a 13px bottom offset; sample several points so
-	# partial contact at a tabletop edge is valid while remaining on it.
+	# Sample several points so partial contact at a tabletop edge is valid.
 	var half_width: float = minf(width * 0.45, 14.0)
 	var nearest: Dictionary = {}
 	for offset in [-half_width * 0.55, 0.0, half_width * 0.55]:
-		var foot := global_position + Vector2(offset, 13)
+		var foot := global_position + Vector2(offset, support_half_height)
 		var hit := _world_ray(foot + Vector2.UP * 10.0, foot + Vector2.DOWN * 10.0, false)
 		if not hit.is_empty() and hit.normal.y < -0.5:
 			if nearest.is_empty() or hit.position.y < nearest.position.y:
@@ -188,7 +189,7 @@ func _step_resting(delta: float) -> void:
 				# The ceiling takes priority over a rising lift. Stop following
 				# the support immediately: snapping back to its top after this
 				# would drag the book *through* the roof next physics frame.
-				global_position.y = roof.position.y + 13.5
+				global_position.y = roof.position.y + support_half_height + 0.5
 				flight_velocity = Vector2.ZERO
 				_reset_resting()
 				flying = true
@@ -202,7 +203,7 @@ func _step_resting(delta: float) -> void:
 	if not contact.is_empty():
 		_support = contact.collider as CollisionObject2D
 		_support_last_position = _support.global_position if is_instance_valid(_support) else Vector2.ZERO
-		global_position.y = contact.position.y - 13.0
+		global_position.y = contact.position.y - support_half_height
 		if not global_position.is_equal_approx(previous_position):
 			fuel_placement_changed.emit()
 		return
@@ -236,7 +237,7 @@ func _vertical_hit(at: Vector2, displacement: float, downward: bool) -> Dictiona
 	if absf(displacement) < 0.0001:
 		return {}
 	var half_width := minf(width * 0.45, 14.0)
-	var edge_y := 13.0 if downward else -13.0
+	var edge_y := support_half_height if downward else -support_half_height
 	var closest: Dictionary = {}
 	for dx in [-half_width * 0.55, 0.0, half_width * 0.55]:
 		var origin := at + Vector2(dx, edge_y)
@@ -255,8 +256,16 @@ func _vertical_hit(at: Vector2, displacement: float, downward: bool) -> Dictiona
 ## never round every tiny item up to an invented 1-HP minimum.
 ## Subclasses may supply actual supplied Art dimensions without replacing
 ## Austin's original swept-hit physics or the original item damage rule.
+func _throw_hitbox() -> Rect2:
+	return Rect2(-hit_size * 0.5, hit_size)
+
+
 func _throw_pixel_area() -> float:
-	return maxf(0.0, hit_size.x) * maxf(0.0, hit_size.y)
+	return _throw_hitbox().get_area()
+
+
+func _throw_damage() -> float:
+	return _throw_pixel_area() / damage_divisor
 
 
 func _apply_throw_damage_to_player(target: GameplayPlayer) -> void:
@@ -264,10 +273,62 @@ func _apply_throw_damage_to_player(target: GameplayPlayer) -> void:
 	if hp == null or not hp.is_alive() or hp.is_invulnerable():
 		return
 	var total := float(hp.get_meta("design_throw_fraction", 0.0))
-	total += _throw_pixel_area() / 10000.0
+	total += _throw_damage()
 	var whole := floori(total + 0.000001)
 	if whole == 0 or hp.take_damage(whole):
 		hp.set_meta("design_throw_fraction", maxf(0.0, total - float(whole)))
+
+
+func _throw_contact_fraction(box: Rect2, start: Vector2, motion: Vector2) -> float:
+	var enter := 0.0
+	var leave := 1.0
+	for axis in 2:
+		if is_zero_approx(motion[axis]):
+			if start[axis] < box.position[axis] or start[axis] > box.end[axis]:
+				return INF
+			continue
+		var near := (box.position[axis] - start[axis]) / motion[axis]
+		var far := (box.end[axis] - start[axis]) / motion[axis]
+		enter = maxf(enter, minf(near, far))
+		leave = minf(leave, maxf(near, far))
+		if enter > leave:
+			return INF
+	return enter
+
+
+func _hit_character(start: Vector2, finish: Vector2) -> bool:
+	if not _hit_players.is_empty():
+		return false
+	var item_box := _throw_hitbox()
+	var motion := finish - start
+	var target: GameplayPlayer
+	var first_contact := INF
+	for group in ["player_1", "player_2"]:
+		var other := get_tree().get_first_node_in_group(group) as GameplayPlayer
+		if other == null or other.player_index == thrower_index or not other.health_component.is_alive():
+			continue
+		var collider := other.get_node("CollisionShape2D") as CollisionShape2D
+		var shape := collider.shape as RectangleShape2D
+		var player_box: Rect2 = collider.global_transform * Rect2(-shape.size * 0.5, shape.size)
+		# Expand the player box so sweeping the item origin detects box overlap.
+		var sweep_box := Rect2(player_box.position - item_box.end, player_box.size + item_box.size)
+		var contact := _throw_contact_fraction(sweep_box, start, motion)
+		if contact < first_contact:
+			first_contact = contact
+			target = other
+	if target == null:
+		return false
+	global_position = start + motion * first_contact
+	_hit_players.append(target.player_index)
+	var direction := signf(finish.x - start.x)
+	if is_zero_approx(direction):
+		direction = -1.0 if target.global_position.x < global_position.x else 1.0
+	target.velocity += Vector2(direction * 90.0, -45.0)
+	flight_velocity = Vector2(-direction * 75.0, -65.0)
+	_apply_throw_damage_to_player(target)
+	if has_tag("fragile"):
+		_break_from_throw()
+	return true
 
 
 func _step_flight(delta: float) -> void:
@@ -283,18 +344,8 @@ func _step_flight(delta: float) -> void:
 	for _step in steps:
 		var at := global_position
 		var candidate := at + part
-		for other: GameplayPlayer in [get_tree().get_first_node_in_group("player_1") as GameplayPlayer, get_tree().get_first_node_in_group("player_2") as GameplayPlayer]:
-			if other != null and other.player_index != thrower_index and not _hit_players.has(other.player_index) and candidate.distance_to(other.global_position + Vector2(0, -8)) < 22.0:
-				_apply_throw_damage_to_player(other)
-				_hit_players.append(other.player_index)
-				if has_tag("fragile"):
-					_break_from_throw()
-					return
 		var lateral := _side_hit(at, part.x, part.y)
 		if not lateral.is_empty():
-			if has_tag("fragile"):
-				_break_from_throw()
-				return
 			candidate.x = lateral.position.x - signf(part.x) * (minf(width * 0.45, 14.0) + 0.5)
 			flight_velocity.x = -flight_velocity.x * 0.25
 			if absf(flight_velocity.x) < 50.0:
@@ -304,26 +355,31 @@ func _step_flight(delta: float) -> void:
 			# start on the wall surface, and can tunnel through it.
 			part.x = 0.0
 		var vertical := _vertical_hit(Vector2(candidate.x, at.y), part.y, part.y >= 0.0)
+		var landed := not vertical.is_empty() and part.y >= 0.0
 		if not vertical.is_empty():
-			if part.y >= 0.0:
-				if has_tag("fragile"):
-					_break_from_throw()
-					return
-				candidate.y = vertical.position.y - 13.0
-				global_position = candidate
-				_settle(vertical.collider as CollisionObject2D, flight_velocity.x)
-				break
-			candidate.y = vertical.position.y + 13.5
-			flight_velocity.y = 0.0
-			part.y = 0.0
+			if landed:
+				candidate.y = vertical.position.y - support_half_height
+			else:
+				candidate.y = vertical.position.y + support_half_height + 0.5
+				flight_velocity.y = 0.0
+				part.y = 0.0
+		if _hit_character(at, candidate):
+			return
 		global_position = candidate
+		if has_tag("fragile") and (landed or not lateral.is_empty()):
+			_break_from_throw()
+			return
+		if landed:
+			_settle(vertical.collider as CollisionObject2D, flight_velocity.x)
+			break
 		# Retain the demo-specific safe bottom bound. Other team's final arena
 		# may replace this clamp with its own actual floor collider.
-		if global_position.y >= 485.0:
+		var floor_limit := 498.0 - support_half_height
+		if global_position.y >= floor_limit:
+			global_position.y = floor_limit
 			if has_tag("fragile"):
 				_break_from_throw()
 				return
-			global_position.y = 485.0
 			_settle(null, flight_velocity.x)
 			break
 		if global_position.x < 24.0:

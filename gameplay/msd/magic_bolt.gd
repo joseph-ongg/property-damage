@@ -14,6 +14,8 @@ const FIRE_FRAMES: Array[Texture2D] = [
 	preload("res://gameplay/msd/art/fireball_4.png"),
 	preload("res://gameplay/msd/art/fireball_5.png"),
 ]
+const SHURIKEN_ART: Texture2D = preload("res://gameplay/art/shuriken.png")
+const WOLF_SLASH_ART: Texture2D = preload("res://gameplay/art/wolf_slash.png")
 
 @export var speed: float = 395.0
 @export var lifetime: float = 1.45
@@ -21,7 +23,6 @@ const FIRE_FRAMES: Array[Texture2D] = [
 var direction: int = 1
 var caster_index: int = 1
 ## Design: Ninja attacks appear as shurikens in *both* arenas.
-## Temporary procedural marker until Art Team provides the sprite.
 var projectile_kind: String = "fireball"
 var _age: float = 0.0
 var _resolved: bool = false
@@ -31,7 +32,7 @@ func initialize(player: GameplayPlayer) -> void:
 	caster_index = player.player_index
 	match player.character_kind:
 		"ninja":
-			projectile_kind = "shuriken"  # Design-defined, sprite not delivered
+			projectile_kind = "shuriken"
 		"werewolf":
 			projectile_kind = "werewolf_unapproved"  # "Shoots cloth?" is not approved
 		_:
@@ -165,13 +166,9 @@ func _has_clear_path(target: Vector2) -> bool:
 
 func _draw() -> void:
 	if projectile_kind == "shuriken" or projectile_kind == "werewolf_unapproved":
-		# Without approved attack art, show a small literal '?' placeholder.
-		# Shared damage, item hit ordering and projectile movement stay intact.
-		var base := Color("#667c91") if projectile_kind == "shuriken" else Color("#8c8074")
-		draw_rect(Rect2(-10, -10, 20, 20), base)
-		draw_rect(Rect2(-10, -10, 20, 20), Color("#f2f1e9"), false, 1.5)
-		draw_string(ThemeDB.fallback_font, Vector2(-4.5, 5.0), "?",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fdfaf1"))
+		var art := SHURIKEN_ART if projectile_kind == "shuriken" else WOLF_SLASH_ART
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(float(direction), 1.0))
+		draw_texture(art, -art.get_size() * 0.5)
 		return
 	var frame: Texture2D = FIRE_FRAMES[int(_age * 14.0) % FIRE_FRAMES.size()]
 	# Wizard flame texture remains the unchanged Art Team image.

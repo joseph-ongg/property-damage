@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dtvxt8bi7332d"]
+
+[ext_resource type="PackedScene" path="res://gameplay/playtest_main.tscn" id="1_main"]
+[ext_resource type="Script" uid="uid://b0m26pch2qs8s" path="res://gameplay/characters/character_demo.gd" id="2_demo"]
+
+[node name="CharacterDemo" type="Node2D" unique_id=1069730776]
+script = ExtResource("2_demo")
+
+[node name="Main" parent="." unique_id=1705937724 instance=ExtResource("1_main")]

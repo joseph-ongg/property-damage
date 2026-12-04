@@ -57,6 +57,10 @@ func _run() -> void:
 	grid.ignite(24, 25)
 	grid._spread_fire()
 	check(grid.is_burning(24, 26), "simulation spreads tabletop fire into its leg")
+	layer._destroy("TABLE")
+	check(grid.get_cell_material(23, 24) == MaterialGrid.Materials.ASH
+		and not renderer.should_draw_cell(23, 24), "burnt furniture keeps its ash in the simulation without drawing gray cells")
+	check(not room.has_node("AshOverlay"), "burnt furniture has no gray overlay")
 	room.queue_free()
 	print("FURNITURE_FIRE_SUMMARY failures=", failures.size())
 	quit(0 if failures.is_empty() else 1)

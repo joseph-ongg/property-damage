@@ -494,7 +494,8 @@ func reset_garden_for_round() -> void:
 		item.consumed = false
 		item.restore_garden_fire_state()
 		item.visible = true
-		item.last_thrower_index = 0
+		item.thrower_index = -1
+		item._hit_players.clear()
 		item._impact_spent = false
 		item._reset_resting()
 		item.global_position = _initial_throwable_positions[item.name]

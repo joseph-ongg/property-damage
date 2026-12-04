@@ -120,15 +120,15 @@ func _run() -> void:
         await _frames()
         var thrown: GameplayGardenThrowable = gm._make_throwable(
             GameplayGardenThrowable.Kind.MUSHROOM,Vector2(769,433),"CompatImpact")
-        thrown.last_thrower_index = 1
+        thrown.thrower_index = 1
         thrown.flying = true
         thrown.flight_velocity = Vector2(300,0)
         thrown._physics_process(0.12)
         check(thrown._impact_spent
-            and p2.health_component.hp == p2.health_component.max_hp
+            and p2.health_component.hp == maxi(0, p2.health_component.max_hp - floori(thrown._throw_pixel_area() / 70.0))
             and is_equal_approx(float(p2.health_component.get_meta(
                 "design_throw_fraction",0.0)),
-                thrown._throw_pixel_area() / 10000.0)
+                fmod(thrown._throw_pixel_area() / 70.0, 1.0))
             and is_equal_approx(float(p2.get("health")),float(p2.health_component.hp)),
             "Austin collision + Garden Piskel hit banks exact Design fraction and keeps Eva HP mirrored")
     stage.queue_free()

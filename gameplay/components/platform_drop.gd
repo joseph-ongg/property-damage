@@ -1,7 +1,6 @@
 ## 来源：Austin（chouhuaidan），远端 sim/jackson/burn-box-render，a529274。
 ## Source: Austin (chouhuaidan), remote sim/jackson/burn-box-render, a529274.
-## 功能：借鉴 Down+Jump 穿过单向平台；这里改为只忽略脚下平台，不穿透实体地板。
-## Adapt Down+Jump to ignore only the current one-way platform, never solid floors.
+## Down drops through the current one-way platform only.
 class_name GameplayPlatformDrop
 extends Node
 

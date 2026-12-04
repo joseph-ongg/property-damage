@@ -9,9 +9,12 @@ signal vanished(device: int)
 
 # These pixel sprites were cropped from the Art subteam's furniture sheet in
 # the shared MidSem deck, not generated. Physics and interaction stay as-is.
-const TEAM_FRIDGE: Texture2D = preload("res://gameplay/msd/art/team_fridge.png")
+const TEAM_FRIDGE: Texture2D = preload("res://gameplay/msd/art/refrigerator.png")
 const TEAM_AC: Texture2D = preload("res://gameplay/msd/art/team_ac.png")
 const TEAM_MONITOR: Texture2D = preload("res://gameplay/msd/art/team_monitor.png")
+const BURNT_FRIDGE: Texture2D = preload("res://gameplay/msd/art/burnt/fridge.png")
+const BURNT_AC: Texture2D = preload("res://gameplay/msd/art/burnt/ac.png")
+const BURNT_MONITOR: Texture2D = preload("res://gameplay/msd/art/burnt/computer.png")
 
 # Original procedural fan pixel layers; this is Gameplay-owned fallback art,
 # NOT an Art Team sprite. Override them in the Inspector during handoff.
@@ -28,9 +31,10 @@ const FAN_BLADES: Array[Texture2D] = [
 const FAN_RECT := Rect2(-24, -31, 48, 56)
 
 
-# Source-proportional rectangles, aligned with the 1-way fridge top and floor.
-# Other teams may replace the PNGs without changing the interaction physics.
-const FRIDGE_RENDER_RECT := Rect2(-45, -128, 90, 154)
+# Keep the platform and fire footprint for the whole stack. The refrigerator
+# sprite starts below the separately drawn microwave.
+const FRIDGE_STACK_RECT := Rect2(-45, -128, 90, 154)
+const FRIDGE_RENDER_RECT := Rect2(-45, -82, 90, 108)
 const AC_RENDER_RECT := Rect2(-54, -146, 108, 33)
 const MONITOR_RENDER_RECT := Rect2(-25, -32, 50, 39)
 
@@ -66,6 +70,7 @@ var simulation_fire_wind_enabled: bool = true
 
 @export var char_vanish_delay: float = 1.5  # computer only
 var gone: bool = false
+var _leave_burnt_art := false
 var _char_age: float = 0.0
 
 var switched_on: bool = false
@@ -85,8 +90,8 @@ func _apply_device_defaults() -> void:
 	match device:
 		Device.FRIDGE:
 			max_hp = INF
-			hit_size = FRIDGE_RENDER_RECT.size
-			hit_offset = FRIDGE_RENDER_RECT.get_center()
+			hit_size = FRIDGE_STACK_RECT.size
+			hit_offset = FRIDGE_STACK_RECT.get_center()
 		Device.FAN:
 			max_hp = 10.0
 			hit_size = FAN_RECT.size
@@ -107,7 +112,9 @@ func _on_destroyed(_source_player: int) -> void:
 	queue_redraw()
 
 
-func vanish() -> void:
+func vanish(leave_burnt_art: bool = false) -> void:
+	_leave_burnt_art = leave_burnt_art
+	queue_redraw()
 	if gone:
 		return
 	gone = true
@@ -115,7 +122,6 @@ func vanish() -> void:
 	charred = true  # reuses every existing "unusable" check
 	state_changed.emit(int(device), false, -1)
 	vanished.emit(device)
-	queue_redraw()
 
 # The fan is drawn on the table; its node origin is above a standing player's
 # interaction height. Use the base/control point, not the artwork's origin.
@@ -248,32 +254,31 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if gone or ash_visual_transferred:
+	if ash_visual_transferred:
+		return
+	if gone:
+		if _leave_burnt_art:
+			match device:
+				Device.FRIDGE: draw_texture_rect(BURNT_FRIDGE, FRIDGE_RENDER_RECT, false)
+				Device.AC: draw_texture_rect(BURNT_AC, AC_RENDER_RECT, false)
+				Device.COMPUTER: draw_texture_rect(BURNT_MONITOR, MONITOR_RENDER_RECT, false)
 		return
 	var gold := Color("e8ba79") if switched_on else Color("8f8985")
 	match device:
 		Device.FRIDGE:
-			# Art-team fridge sprite fits the same world footprint as the old one.
-			# Preserve the Art Team fridge's 106:182 proportions. Physical top
-			# y344 and room floor y498 exactly match this drawing.
-			draw_texture_rect(TEAM_FRIDGE, FRIDGE_RENDER_RECT, false)
+			draw_texture_rect(BURNT_FRIDGE if burning or _burn_age > 0.0 else TEAM_FRIDGE, FRIDGE_RENDER_RECT, false)
 			if switched_on:
-				draw_rect(Rect2(-40, -110, 69, 96), Color("26333e"))
-				draw_rect(Rect2(-39, -109, 67, 6), Color("909ca2"))
-				draw_rect(Rect2(-37, -100, 64, 5), Color("6c7a80"))
-				# 打开的冰箱用两层货架和小容器强调这是内部空间，不是一块黑洞。
-				# Use shelves and containers to make an open fridge read as an interior.
-				for shelf_y in [-69.0, -41.0]:
+				draw_rect(Rect2(-40, -34, 69, 56), Color("26333e"))
+				draw_rect(Rect2(-39, -33, 67, 4), Color("909ca2"))
+				for shelf_y in [-14.0, 5.0]:
 					draw_rect(Rect2(-34, shelf_y, 58, 3), Color("667882"))
 					draw_rect(Rect2(-34, shelf_y - 3, 58, 2), Color("b4c4c0", 0.6))
-				draw_rect(Rect2(-38, -84, 15, 13), Color("b5d7c3"))
-				draw_rect(Rect2(-16, -82, 11, 11), Color("dfad83"))
-				draw_rect(Rect2(0, -52, 21, 11), Color("b4c1d5"))
-				draw_rect(Rect2(-38, -29, 22, 10), Color("759fb2"))
-				draw_rect(Rect2(30, -110, 14, 97), Color("c5c5b9"))
-				draw_rect(Rect2(33, -84, 3, 25), Color("737d83"))
-			else:
-				draw_rect(Rect2(31, -81, 4, 22), Color("626d78"))
+				draw_rect(Rect2(-33, -25, 15, 8), Color("b5d7c3"))
+				draw_rect(Rect2(-15, -24, 11, 7), Color("dfad83"))
+				draw_rect(Rect2(0, -6, 21, 8), Color("b4c1d5"))
+				draw_rect(Rect2(-33, 12, 22, 8), Color("759fb2"))
+				draw_rect(Rect2(30, -34, 12, 56), Color("c5c5b9"))
+				draw_rect(Rect2(33, -20, 3, 18), Color("737d83"))
 		Device.FAN:
 			# Three layered transparent pixel plates create a left-facing 3/4
 			# view: rear housing/stand, spinning blades and near metal grille.
@@ -309,7 +314,7 @@ func _draw() -> void:
 			# 用独立大轮廓避免误看成桌旁插座。
 			# Use a distinct silhouette so it does not resemble a wall socket.
 			# Original Art Team AC is 232:70, not a nearly square block.
-			draw_texture_rect(TEAM_AC, AC_RENDER_RECT, false)
+			draw_texture_rect(BURNT_AC if charred else TEAM_AC, AC_RENDER_RECT, false)
 			draw_rect(Rect2(36, -138, 5, 5), Color("6be4db") if switched_on else Color("c28e67"))
 			# 墙壁开关与作用范围独立标记，玩家走近时才显示互动键。
 			# Keep the switch and area indicator separate; show interaction keys only nearby.
@@ -330,15 +335,9 @@ func _draw() -> void:
 					if absf(offset) <= effect_radius:
 						draw_rect(Rect2(offset - 5.0, 21.0, 10.0, 2.0), Color(0.50, 0.87, 1.0, 0.29))
 		Device.COMPUTER:
-			draw_texture_rect(TEAM_MONITOR, MONITOR_RENDER_RECT, false)
-			if charred:
-				draw_rect(Rect2(-20, -31, 39, 25), Color("302d32", 0.92))
-			elif switched_on:
+			draw_texture_rect(BURNT_MONITOR if charred else TEAM_MONITOR, MONITOR_RENDER_RECT, false)
+			if switched_on and not charred:
 				draw_rect(Rect2(-18, -30, 36, 22), Color("3b778e", 0.45))
-			if charred:
-				for i in range(4):
-					draw_rect(Rect2(-16+i*9, -24-(i%2)*5, 3, 3), Color("463c43"))
-			elif switched_on:
 				draw_rect(Rect2(-15, -27, 28, 3), Color("87dad1"))
 	# Colored notch signals interactivity without an extra giant HUD.
 	draw_rect(Rect2(-4, 24, 8, 3), gold)

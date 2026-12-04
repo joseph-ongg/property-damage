@@ -17,6 +17,13 @@ const LIVING := "res://gameplay/msd/gameplay_msd.tscn"
 const PLAYTEST_PVP_IFRAMES := 0.24
 const KINDS := ["mage", "ninja", "werewolf"]
 const PRETTY := ["Wizard", "Ninja", "Werewolf"]
+const MAGE_ART := preload("res://gameplay/art_team/mage_visuals.tres")
+const MAGE_PLAYER_TWO_SHADER := preload("res://gameplay/art_team/mage_player_two.gdshader")
+const CHARACTER_ICONS: Array[Texture2D] = [
+    preload("res://gameplay/art_team/exported/mage_idle_0.png"),
+    preload("res://gameplay/art_team/exported/ninja_front_0.png"),
+    preload("res://gameplay/art_team/exported/wolf_walk_0.png"),
+]
 
 var selected_kinds: Array[String] = ["mage", "mage"]
 var selected_map: String = ""
@@ -28,6 +35,7 @@ var screen_mode := "character"
 
 @onready var arena_host: Node2D = $ArenaHost
 @onready var screen: Control = $ScreenLayer/Screen
+@onready var playtest_audio := $PlaytestAudio
 
 func _ready() -> void:
     get_window().content_scale_size = Vector2i(960, 540)
@@ -85,8 +93,8 @@ func _show_characters() -> void:
     p2.name = "P2Choice"
     box.add_child(p2)
     for index in range(KINDS.size()):
-        p1.add_item(PRETTY[index], index)
-        p2.add_item(PRETTY[index], index)
+        p1.add_icon_item(CHARACTER_ICONS[index], PRETTY[index], index)
+        p2.add_icon_item(CHARACTER_ICONS[index], PRETTY[index], index)
     p1.select(KINDS.find(selected_kinds[0]))
     p2.select(KINDS.find(selected_kinds[1]))
     _button("Choose a map", box, func() -> void:
@@ -128,6 +136,7 @@ func _on_map_selected(path: String) -> void:
     _start_round()
 
 func _release_arena() -> void:
+    playtest_audio.clear_round()
     if is_instance_valid(arena):
         arena_host.remove_child(arena)
         arena.queue_free()
@@ -152,10 +161,17 @@ func _start_round() -> void:
             p.magic_attacked.connect(_living_room_attack)
     for idx in [1, 2]:
         var player := arena.get_node("Player%d" % idx) as GameplayPlayer
+        if selected_kinds[idx - 1] == "mage":
+            player.character_art_override = MAGE_ART
+            if idx == 2:
+                var material := ShaderMaterial.new()
+                material.shader = MAGE_PLAYER_TWO_SHADER
+                player.sprite.material = material
         player.set_character_kind(selected_kinds[idx - 1])
         player.health_component.invulnerable_time = PLAYTEST_PVP_IFRAMES
         player.health_component.died.connect(_on_fighter_died.bind(idx))
     _show_fight_hud()
+    playtest_audio.start_round(arena, selected_map == GARDEN)
     scene_started.emit("Garden" if selected_map == GARDEN else "Living Room")
 
 func _living_room_attack(_idx: int, player: GameplayPlayer) -> void:
@@ -172,6 +188,7 @@ func _on_fighter_died(loser_index: int) -> void:
     if round_over:
         return
     round_over = true
+    playtest_audio.end_round()
     var winner := 3 - loser_index
     scores[winner] += 1
     for idx in [1, 2]:
@@ -204,11 +221,12 @@ func _show_fight_hud() -> void:
     quit_button.focus_mode = Control.FOCUS_NONE
     screen.add_child(quit_button)
     quit_button.pressed.connect(_back_to_maps)
-    var instruction := Label.new()
-    instruction.text = "P1: A/D, W×2, G | P2: arrows, ↑×2, . | 10 HP base"
-    instruction.position = Vector2(22, 515)
-    instruction.add_theme_font_size_override("font_size", 13)
-    screen.add_child(instruction)
+    if selected_map == GARDEN:
+        var instruction := Label.new()
+        instruction.text = "P1: A/D move, W×2 jump, S drop, G attack   |   P2: ←/→ move, ↑×2 jump, ↓ drop, . attack"
+        instruction.position = Vector2(22, 515)
+        instruction.add_theme_font_size_override("font_size", 13)
+        screen.add_child(instruction)
     _refresh_health()
 
 func _refresh_health() -> void:
@@ -259,6 +277,7 @@ func _finish_playtest() -> void:
     _button("Rematch", v, _rematch)
     _button("Back to map selection", v, _back_to_maps)
     _button("Back to character selection", v, _show_characters)
+    playtest_audio.finish_playtest()
     playtest_ended.emit(total_rounds)
 
 
