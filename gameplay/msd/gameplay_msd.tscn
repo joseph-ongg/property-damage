@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://drl80hq1kfoq1" path="res://gameplay/platforms/sprites/wall_bookshelf_teal.png" id="20_teal"]
 [ext_resource type="Texture2D" uid="uid://bhgxbdjcv76r3" path="res://gameplay/platforms/sprites/wall_bookshelf_walnut.png" id="21_walnut"]
 [ext_resource type="Script" uid="uid://dv34xpppces67" path="res://gameplay/msd/world_item.gd" id="22_world_item"]
+[ext_resource type="PackedScene" path="res://gameplay/components/health_bars.tscn" id="23_health_bars"]
 
 [sub_resource type="RectangleShape2D" id="shape_floor"]
 size = Vector2(960, 40)
@@ -322,6 +323,8 @@ z_index = 31
 script = ExtResource("12_conditions")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1107481363]
+
+[node name="HealthBars" parent="HUD" instance=ExtResource("23_health_bars")]
 
 [node name="TopBar" type="ColorRect" parent="HUD" unique_id=994084383]
 offset_left = 12.0

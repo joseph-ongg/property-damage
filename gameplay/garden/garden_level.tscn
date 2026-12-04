@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://dfrt6alwmt7by"]
+[gd_scene load_steps=15 format=3 uid="uid://dfrt6alwmt7by"]
 
 [ext_resource type="Script" uid="uid://cn8rlgisl27mf" path="res://gameplay/garden/garden_level.gd" id="1_level"]
 [ext_resource type="Texture2D" uid="uid://dko8a2m6lng0g" path="res://gameplay/garden/original_art_parts/garden_without_dynamic_props.png" id="2_original"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://mvwwm7uw0qxv" path="res://gameplay/art_team/exported/garden_tree_new_0.png" id="9_tree_latest"]
 [ext_resource type="Texture2D" uid="uid://be7e47yxo344x" path="res://gameplay/art_team/exported/garden_hose_tube_latest.png" id="10_hose_latest"]
 [ext_resource type="Texture2D" path="res://gameplay/art_team/exported/garden_sky.png" id="11_sky"]
+[ext_resource type="PackedScene" path="res://gameplay/components/health_bars.tscn" id="12_health_bars"]
 
 [sub_resource type="RectangleShape2D" id="floor"]
 size = Vector2(852, 40)
@@ -147,11 +148,4 @@ theme_override_colors/font_color = Color(0.14, 0.24, 0.18, 1)
 theme_override_font_sizes/font_size = 11
 text = "G / . MAGIC: FENCE 4 HP    •    ROSES: 5 HP CONTACT    •    HOSE: 10 SEC"
 
-[node name="PlayerHealth" type="Label" parent="HUD" unique_id=1512642004]
-offset_left = 20.0
-offset_top = 58.0
-offset_right = 520.0
-offset_bottom = 80.0
-theme_override_colors/font_color = Color(0.12, 0.21, 0.15, 1)
-theme_override_font_sizes/font_size = 14
-text = "P1 120 / 120 HP     P2 120 / 120 HP"
+[node name="HealthBars" parent="HUD" instance=ExtResource("12_health_bars")]
