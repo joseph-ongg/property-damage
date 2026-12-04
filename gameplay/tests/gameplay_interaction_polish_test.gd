@@ -37,7 +37,7 @@ func _run() -> void:
 		and p2_hp.text == "%d / %d HP" % [p2.health_component.hp, p2.health_component.max_hp],
 		"Living Room updates the selected character and actual HP")
 	p2.set_character_kind("mage")
-	check("PROTOTYPE" in (hud.get_node("Subtitle") as Label).text, "compact HUD still identifies the unfinished prototype")
+	check(not hud.has_node("Subtitle") and not (hud.get_node("SparkStatus") as Label).visible, "top HUD has no prototype subtitle or events panel")
 	check("P1 F" in (hud.get_node("SparkStatus") as Label).text, "Spark status identifies P1 button")
 	for node_name in ["Controls", "ControlsExtraP1", "ControlsP2", "ControlsExtraP2"]:
 		var label: Label = hud.get_node(node_name)
