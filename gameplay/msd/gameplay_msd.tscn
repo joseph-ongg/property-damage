@@ -63,6 +63,7 @@ script = ExtResource("17_furniture_fire")
 script = ExtResource("10_material_setup")
 
 [node name="TeamMaterialRenderer" type="Node2D" parent="." unique_id=889813477]
+visible = false
 z_index = -4
 texture_filter = 1
 script = ExtResource("13_grid_render")
