@@ -30,9 +30,9 @@ func _run() -> void:
 		var font: Font = label.get_theme_font("font")
 		var width: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 		check(width < label.offset_right - label.offset_left, node_name + " compact controls fit the 960px game HUD")
-	# With both players near the same fridge, each must get a legible prompt
-	# and the two panels must stay within the playing area without overlapping.
-	p1.global_position = Vector2(761, 478)
+	# P1 stands on the fridge while P2 stands on the floor. Their prompts
+	# must stay within the playing area without overlapping.
+	p1.global_position = Vector2(782, 323)
 	p2.global_position = Vector2(792, 478)
 	p1.velocity = Vector2.ZERO
 	p2.velocity = Vector2.ZERO
@@ -48,7 +48,7 @@ func _run() -> void:
 		check(a.position.y >= 73.0 and b.position.y >= 73.0 and a.end.y <= 500.0 and b.end.y <= 500.0,
 			"prompts stay between upper/lower HUD bands")
 		check(str(panels[0]["text"]).contains("OPEN MICROWAVE") and str(panels[1]["text"]).contains("OPEN FRIDGE"),
-			"nearby prompts distinguish the fridge-top microwave from its door")
+			"fridge top offers the microwave and the floor offers the fridge")
 	check(not fridge.switched_on, "fridge begins closed")
 	Input.action_press("p2_interact")
 	await frames(2)

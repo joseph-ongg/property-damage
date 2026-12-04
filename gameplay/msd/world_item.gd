@@ -63,8 +63,6 @@ func can_interact(player: GameplayPlayer) -> bool:
 
 
 func interaction_point() -> Vector2:
-	if kind == Kind.MICROWAVE:
-		return global_position + Vector2(-32, 99)
 	return global_position
 
 

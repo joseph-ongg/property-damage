@@ -1,16 +1,18 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://3ek23c8a5nmf"]
 
-[ext_resource type="Script" path="res://gameplay/integration/two_map_playtest/two_map_playtest.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://xe22blq7w43n" path="res://gameplay/integration/two_map_playtest/two_map_playtest.gd" id="1_script"]
 
-[node name="TwoMapPlaytest" type="Node2D"]
+[node name="TwoMapPlaytest" type="Node2D" unique_id=106642361]
 script = ExtResource("1_script")
 
-[node name="ArenaHost" type="Node2D" parent="."]
+[node name="ArenaHost" type="Node2D" parent="." unique_id=1559016637]
 
-[node name="ScreenLayer" type="CanvasLayer" parent="."]
+[node name="ScreenLayer" type="CanvasLayer" parent="." unique_id=1814974982]
 layer = 20
 
-[node name="Screen" type="Control" parent="ScreenLayer"]
+[node name="Screen" type="Control" parent="ScreenLayer" unique_id=1809549975]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 960.0
 offset_bottom = 540.0
 mouse_filter = 2

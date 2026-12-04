@@ -44,18 +44,26 @@ func _run() -> void:
     check(ac.switched_on, "Real E activates AC")
     await tap(KEY_E)
     check(not ac.switched_on, "Real E deactivates AC")
-    p1.global_position=Vector2(780,455)
+    p1.global_position=Vector2(780,478)
     p1.velocity=Vector2.ZERO
     await frames(6)
+    var hints:=room.get_node("InteractionHints")
     var fridge:=room.get_node("Appliances/FridgeDevice") as GameplayAppliance
-    await tap(KEY_E)
-    check(fridge.switched_on,"Real E opens original room fridge")
-    p1.global_position=Vector2(748,455)
-    p1.velocity=Vector2.ZERO
-    await frames(6)
     var microwave:=room.get_node("WorldItems/Microwave") as GameplayWorldItem
+    check("OPEN FRIDGE" in hints.hint_for(p1) and "MICROWAVE" not in hints.hint_for(p1),
+        "The floor offers the fridge prompt")
     await tap(KEY_E)
-    check(microwave.opened,"Real E opens the microwave")
+    check(fridge.switched_on and not microwave.opened, "Real E opens the fridge from the floor")
+    await tap(KEY_W)
+    await frames(20)
+    await tap(KEY_W)
+    await frames(75)
+    var landing:=p1.get_last_slide_collision()
+    check(p1.is_on_floor() and landing != null and landing.get_collider() == room.get_node("FridgeTop"),
+        "Double jump lands on the fridge top")
+    check("OPEN MICROWAVE" in hints.hint_for(p1), "Fridge top offers the microwave prompt")
+    await tap(KEY_E)
+    check(microwave.opened, "Real E opens the microwave from the fridge top")
     key(KEY_S,true)
     await frames(2)
     await tap(KEY_E)
