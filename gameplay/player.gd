@@ -47,6 +47,8 @@ signal landed
 @export_range(1.01, 1.5, 0.01) var ninja_jump_multiplier: float = 1.10
 @export_node_path("Node") var fire_bridge_path: NodePath
 @export var reset_height: float = 580.0
+## HP lost when falling below reset_height. Zero allows a free respawn.
+@export var out_of_bounds_damage: int = 0
 @export var dash_enabled: bool = true  # Optional extra; off in the team MSD demo.
 @export var enhanced_jumping: bool = false  # Opt in to two fixed-height jumps + airborne momentum.
 ## Buffer an attack pressed during its rate limit; do not discard the tap.
@@ -278,6 +280,7 @@ func _physics_process(delta: float) -> void:
 		fall_damage.reset(self)
 		hazard.reset()
 		_attack_buffer_left = 0.0
+		health_component.take_damage(out_of_bounds_damage, true)
 
 
 # Austin item compatibility: Eva Health remains the authoritative HP store.
