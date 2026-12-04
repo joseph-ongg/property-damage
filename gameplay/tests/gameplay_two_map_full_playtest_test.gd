@@ -164,7 +164,8 @@ func _run() -> void:
         "Rematch button resets round records and positions")
     await combat_lane(app)
     await shoot(KEY_G)
-    check(app.arena.get_node("Player2").health_component.hp == 110,
+    check(app.arena.get_node("Player2").health_component.hp ==
+        app.arena.get_node("Player2").health_component.max_hp - 10,
         "Living Room rematch still deals real PvP damage")
     # No forced official game changes: transition between experiment stages is
     # an adapter UI operation, while map selection comes from Angela's scene.
@@ -194,9 +195,9 @@ func _run() -> void:
     get_button(stack,"Choose a map").pressed.emit()
     await frames(3)
     await start_map(app,"Garden")
-    check(app.arena.get_node("Player1").health_component.max_hp == 100 and
-        app.arena.get_node("Player2").health_component.max_hp == 160,
-        "Ninja 100 HP and Werewolf 160 HP propagate through real selection")
+    check(app.arena.get_node("Player1").health_component.max_hp == 30 and
+        app.arena.get_node("Player2").health_component.max_hp == 70,
+        "Ninja 30 HP and Werewolf 70 HP propagate through real selection")
     check(app.arena.get_node("Player1").character_kind == "ninja" and
         app.arena.get_node("Player2").character_kind == "werewolf",
         "Existing character visuals/stats are selected; no invented attack")

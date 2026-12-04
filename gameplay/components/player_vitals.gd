@@ -7,10 +7,10 @@ extends Node
 
 signal died(player: CharacterBody2D)
 
-@export var max_hp: int = 120
-## Design doc: standing in fire = 20 HP over 10 s -> 1 HP every 0.5 s (2 HP/s).
-@export var fire_damage_per_tick: int = 1
-@export var fire_tick_interval: float = 0.5
+@export var max_hp: int = 50
+## Design: fire = 25 HP over 5 s -> 5 HP every 1 s (5 HP/s).
+@export var fire_damage_per_tick: int = 5
+@export var fire_tick_interval: float = 1.0
 @export var show_hearts: bool = true
 
 var health: Health

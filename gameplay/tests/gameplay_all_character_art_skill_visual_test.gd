@@ -62,7 +62,7 @@ func _run() -> void:
             var p1 := shell.arena.get_node("Player1") as GameplayPlayer
             var p2 := shell.arena.get_node("Player2") as GameplayPlayer
             check(p1.character_kind == kind, tag + " actual selection chooses " + kind)
-            var design_hp: int = {"mage":120, "ninja":100, "werewolf":160}[kind]
+            var design_hp: int = {"mage":50, "ninja":30, "werewolf":70}[kind]
             var design_move: float = {"mage":1.0, "ninja":1.2, "werewolf":0.85}[kind]
             check(p1.health_component.max_hp == design_hp and
                 is_equal_approx(p1.motor.speed/p1._base_motor_speed,design_move),

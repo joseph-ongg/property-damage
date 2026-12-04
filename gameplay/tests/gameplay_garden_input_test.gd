@@ -79,7 +79,7 @@ func _run() -> void:
     p2.global_position = Vector2(369,405)
     p2.velocity = Vector2.ZERO
     await _frames(3)
-    _check(p2.health_component.hp == 115,
+    _check(p2.health_component.hp == p2.health_component.max_hp - 5,
         "real rose Area2D physics contact applies exactly 5 Eva HP damage")
 
     controller._portal_cooldown[1] = 0.0

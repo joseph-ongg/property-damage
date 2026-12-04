@@ -74,7 +74,7 @@ func _run() -> void:
     await _frames(2)  # teleport transforms need a physics-server sync
     _shoot(stage, p1, Vector2(279,448), 0.50)
     await _frames()
-    check(p2.health_component.hp == 110,
+    check(p2.health_component.hp == p2.health_component.max_hp - 10,
         "Garden P1 Magic causes Design base 10 damage through Eva Health")
 
     p2.health_component.reset()
@@ -82,7 +82,7 @@ func _run() -> void:
     p1.health_component.reset()
     _shoot(stage, p2, Vector2(356,448), 0.45)
     await _frames()
-    check(p1.health_component.hp == 110, "Garden P2 Magic left also causes 10 damage")
+    check(p1.health_component.hp == p1.health_component.max_hp - 10, "Garden P2 Magic left also causes 10 damage")
 
     # True geometric priority when a victim stands in front of Art pixels:
     # large coarse fence rectangle must not steal a player-targeted hit.
@@ -104,7 +104,7 @@ func _run() -> void:
     await _frames(2)
     _shoot(stage, p1, Vector2(45,350), 0.40)
     await _frames()
-    check(fence.hp == fence_before-1 and p2.health_component.hp == 120,
+    check(fence.hp == fence_before-1 and p2.health_component.hp == p2.health_component.max_hp,
         "Visible damageable fence blocks player damage behind it")
 
     # The Design says a broken property grants +5% attack. Health is int,
@@ -191,7 +191,7 @@ func _run() -> void:
     shuriken.initialize(p1)
     check(shuriken.projectile_kind == "shuriken"
         and p1.motor.jump_speed > 460.0
-        and p1.health_component.max_hp == 100,
+        and p1.health_component.max_hp == 30,
         "Ninja gets design-defined shuriken attack and higher provisional jump")
     shuriken.queue_free()
     p1.set_character_kind("mage")

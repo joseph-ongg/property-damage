@@ -7,12 +7,12 @@ signal damaged(amount: int)
 signal healed(amount: int)
 signal died
 
-@export var max_hp: int = 120
+@export var max_hp: int = 50
 ## Brief immunity after a hit (use for attacks/projectiles).
 ## Damage-over-time and fall damage pass bypass_invuln = true so they are never swallowed.
 @export var invulnerable_time: float = 0.8
 
-var hp: int = 120
+var hp: int = 50
 var _invuln_left: float = 0.0
 
 

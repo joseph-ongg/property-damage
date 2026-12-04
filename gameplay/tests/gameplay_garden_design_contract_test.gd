@@ -99,10 +99,10 @@ func _run() -> void:
     p2.global_position = Vector2(850,455)
     p2.health_component.reset()
     game._on_rose_body_entered(p2)
-    check(p2.health_component.hp == 115,
+    check(p2.health_component.hp == p2.health_component.max_hp - 5,
         "rose thorn contact deals 5 HP to default Mage through Eva Health")
     game._on_rose_body_entered(p2)
-    check(p2.health_component.hp == 115,
+    check(p2.health_component.hp == p2.health_component.max_hp - 5,
         "Eva's existing invulnerability prevents duplicate same-frame thorn hits")
 
     # Art Team bird animation drops a real pick-up-able apple.

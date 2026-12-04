@@ -112,8 +112,8 @@ func _run() -> void:
         "Second Garden round emits P2 winner once")
     garden.prepare_new_round()
     await _frames(3)
-    check(garden.get_node("Player1").health_component.hp == 120
-        and garden.get_node("Player2").health_component.hp == 120,
+    check(garden.get_node("Player1").health_component.hp == garden.get_node("Player1").health_component.max_hp
+        and garden.get_node("Player2").health_component.hp == garden.get_node("Player2").health_component.max_hp,
         "Next round restores both Eva Health components")
     var menu_change_error := change_scene_to_file(menu_path)
     check(menu_change_error == OK, "Garden can transition back to Angela map scene")
