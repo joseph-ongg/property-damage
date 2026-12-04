@@ -67,7 +67,11 @@ func play_round(app: Node2D, attacker: int, label: String) -> void:
         if n == 0:
             check(victim.health_component.hp == original - 10,
                 label + ": real physical key applies 10 PvP damage")
+        if victim.health_component.hp == 0:
+            break
     check(victim.health_component.hp == 0, label + ": 12 hits reach 0 HP")
+    check(not app.screen.has_node("ResultPanel"),
+        label + ": round result waits for the death delay")
     check(app.round_over, label + ": round ends automatically")
     check(not app.arena.get_node("Player1").is_physics_processing() and
         not app.arena.get_node("Player2").is_physics_processing(),
@@ -97,6 +101,8 @@ func start_map(app: Node2D, map_name: String) -> void:
 func play_two_rounds(app: Node2D, winner: int, map_name: String) -> void:
     await play_round(app, winner, map_name + " round 1")
     check(app.scores[winner] == 1, map_name + ": first round recorded (not final match score)")
+    await create_timer(app.death_delay_seconds).timeout
+    await frames(2)
     if not app.screen.has_node("ResultPanel"):
         check(false, map_name + ": missing KO/round result panel after real PvP")
         quit(2)

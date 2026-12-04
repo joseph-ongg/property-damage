@@ -42,6 +42,11 @@ func tick(delta: float, bridge: GameplayFireBridge, player: CharacterBody2D) -> 
 		_damage_elapsed = 0.0
 
 
+## True while in fire or while after-burn damage is still pending.
+func is_burning() -> bool:
+	return enabled and _burn_remaining > 0.0
+
+
 func reset() -> void:
 	_burn_remaining = 0.0
 	_damage_elapsed = 0.0
