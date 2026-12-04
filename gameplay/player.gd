@@ -112,7 +112,7 @@ func _ready() -> void:
 	# Eva's individual fire and landing sensors share one authoritative Health.
 	# 20 HP / 10 seconds means 1 HP per 0.5 seconds when standing in fire.
 	hazard.enabled = true
-	hazard.damage_interval = 0.5
+	hazard.damage_interval = 1.0
 	hazard.touched_fire.connect(_on_fire_contact)
 	fall_damage.hard_landing.connect(_on_hard_landing)
 	fall_damage.reset(self)
@@ -162,7 +162,7 @@ func _sync_austin_health_compat(new_hp: int, new_max_hp: int) -> void:
 
 
 func _on_fire_contact() -> void:
-	health_component.take_damage(1, true)
+	health_component.take_damage(5, true)
 
 
 func _on_hard_landing(damage: int) -> void:

@@ -88,8 +88,6 @@ func can_interact(player: GameplayPlayer) -> bool:
 
 
 func interaction_point() -> Vector2:
-	if kind == Kind.MICROWAVE:
-		return global_position + Vector2(-32, 99)
 	return global_position
 
 
@@ -99,6 +97,13 @@ func can_pick_up(player: GameplayPlayer) -> bool:
 	if kind == Kind.FOOD and not removed_from_fridge and not (get_node("../../Appliances/FridgeDevice") as GameplayAppliance).switched_on:
 		return false
 	return super.can_pick_up(player)
+
+
+func fire_ignition_blocked() -> bool:
+	if kind != Kind.FOOD or removed_from_fridge:
+		return false
+	var fridge: GameplayAppliance = get_node("../../Appliances/FridgeDevice") as GameplayAppliance
+	return not fridge.switched_on
 
 
 func pick_up(player: GameplayPlayer) -> bool:

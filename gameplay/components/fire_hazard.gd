@@ -1,6 +1,4 @@
-## Fire contact sensor. Emits touched_fire every damage_interval while the
-## player's feet are in a burning cell. One instance per player (own cooldown).
-## Emits a signal instead of coupling Gameplay to health or Simulation internals.
+## Fire contact sensor with lingering burn damage.
 class_name GameplayFireHazard
 extends Node
 
@@ -8,24 +6,45 @@ signal touched_fire
 
 @export var enabled: bool = false
 @export var damage_interval: float = 1.0
-## How far above the bottom of the collider the "feet" sample point sits.
 @export var feet_inset: float = 7.0
-var _cooldown: float = 0.0
+@export var burn_duration: float = 5.0
+
+var _burn_remaining: float = 0.0
+var _damage_elapsed: float = 0.0
 
 
 func tick(delta: float, bridge: GameplayFireBridge, player: CharacterBody2D) -> void:
-	if not enabled or bridge == null:
+	if not enabled or bridge == null or damage_interval <= 0.0:
+		reset()
 		return
-	_cooldown = maxf(0.0, _cooldown - delta)
-	if _cooldown > 0.0:
+
+	var in_fire := bridge.is_burning_world(_feet_world(player))
+
+	if in_fire:
+		_burn_remaining = burn_duration
+
+	if _burn_remaining <= 0.0:
 		return
-	if bridge.is_burning_world(_feet_world(player)):
-		_cooldown = damage_interval
+
+	var active_time := delta
+
+	if not in_fire:
+		active_time = minf(delta, _burn_remaining)
+		_burn_remaining = maxf(0.0, _burn_remaining - delta)
+
+	_damage_elapsed += active_time
+
+	while _damage_elapsed >= damage_interval or is_equal_approx(_damage_elapsed, damage_interval):
+		_damage_elapsed = maxf(0.0, _damage_elapsed - damage_interval)
 		touched_fire.emit()
+
+	if _burn_remaining <= 0.0:
+		_damage_elapsed = 0.0
 
 
 func reset() -> void:
-	_cooldown = 0.0
+	_burn_remaining = 0.0
+	_damage_elapsed = 0.0
 
 
 func _feet_world(player: CharacterBody2D) -> Vector2:

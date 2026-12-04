@@ -21,10 +21,10 @@ const WindModelScript = preload("res://onboarding/burn-box/wind_model.gd")
 
 
 ## Chance per tick, per burning neighbor, for Wood to catch fire.
-@export_range(0.0, 1.0) var wood_spread_chance: float = 0.15
+@export_range(0.0, 1.0) var wood_spread_chance: float = 0.075
 
 ## Chance per tick, per burning neighbor, for Oil to catch fire.
-@export_range(0.0, 1.0) var oil_spread_chance: float = 0.35
+@export_range(0.0, 1.0) var oil_spread_chance: float = 0.175
 
 ## Seconds before burning Wood becomes Ash.
 @export_range(0.1, 30.0) var wood_burn_time: float = 5.0
