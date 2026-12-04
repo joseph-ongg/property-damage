@@ -48,8 +48,11 @@ func _run() -> void:
     check(stage.get_node_or_null("LeftWall")==null and stage.get_node_or_null("RightWall")==null,
         "No invisible world walls outside the painted Garden")
     var tree:=stage.get_node_or_null("TreeTrunk") as StaticBody2D
-    check(tree != null and tree.collision_layer == 1 and point(stage,Vector2(774,296)),
-        "Original tree trunk owns a solid bark collider at a painted location")
+    check(tree != null and tree.collision_layer == 1
+        and point(stage,Vector2(774,256)) and point(stage,Vector2(774,362)),
+        "Upper and lower tree bark colliders are solid")
+    check(not point(stage,Vector2(774,296)),
+        "Tree trunk center is open between the bark colliders")
     check(not point(stage,Vector2(700,232)) and not point(stage,Vector2(752,423)),
         "Tree portal upper/lower exits remain open, not sealed by bark physics")
     var mechanics:=stage.get_node("GardenMechanics")
